@@ -53,7 +53,7 @@
         <input
           id="naturalInput"
           type="text"
-          placeholder="e.g. Single parent in Barking with 1 kid, £1,100 rent, working 12 hrs at £12.71/hr. Manager offered 10 extra hours..."
+          placeholder="e.g. Single parent in Barking with 1 kid, £1,100 rent, working 8 hrs at £12.71/hr. Manager offered 10 extra hours..."
           class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
         />
         <div class="flex gap-2 shrink-0">
@@ -109,7 +109,7 @@
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Current Weekly Hours</label>
-            <input id="baseHours" type="number" min="0" max="40" value="12" oninput="recalculate()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+            <input id="baseHours" type="number" min="0" max="40" value="8" oninput="recalculate()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
           </div>
         </div>
 
@@ -133,7 +133,7 @@
             <input id="housingCost" type="number" step="50" value="1100" oninput="recalculate()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Extra Shift TfL Travel (£/mo)</label>
+            <label class="block text-xs text-slate-400 mb-1">10h Extra Shift TfL Travel (£/mo)</label>
             <input id="commuteCost" type="number" step="5" value="45" oninput="recalculate()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
           </div>
         </div>
@@ -162,18 +162,18 @@
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
             <p class="text-xs text-slate-400">Contract Gross Raise</p>
             <p id="grossGain" class="text-2xl font-bold text-white mt-1">+£551/mo</p>
-            <p id="contractRateDisplay" class="text-xs text-slate-500 mt-1">At £12.71/hr headline rate</p>
+            <p id="contractRateDisplay" class="text-xs text-slate-500 mt-1">At £12.71/hr contract rate</p>
           </div>
 
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
             <p class="text-xs text-slate-400">Real Take-Home Gain</p>
-            <p id="realGain" class="text-2xl font-bold text-amber-400 mt-1">+£182/mo</p>
+            <p id="realGain" class="text-2xl font-bold text-amber-400 mt-1">+£165/mo</p>
             <p id="pensionBonusNote" class="text-xs text-slate-500 mt-1">After Tax, NI, UC, CTR & travel</p>
           </div>
 
-          <div id="effectiveRateCard" class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4">
+          <div id="effectiveRateCard" class="bg-slate-900 border border-rose-500/50 rounded-2xl p-4">
             <p class="text-xs text-slate-400">Your REAL Hourly Wage</p>
-            <p id="realHourlyRate" class="text-2xl font-bold text-amber-400 mt-1">£4.20/hr</p>
+            <p id="realHourlyRate" class="text-2xl font-bold text-rose-400 mt-1">£3.81/hr</p>
             <p id="cliffWarning" class="text-xs text-rose-400 mt-1 font-medium">Cliff hit: School grant lost</p>
           </div>
         </div>
@@ -182,8 +182,8 @@
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h3 id="chartTitle" class="text-sm font-semibold text-slate-200">Real Hourly Wage (£/hr) Across Weekly Hours</h3>
-              <p id="chartSubtitle" class="text-xs text-slate-400">Red bars show where benefit cliffs & tapers crush your hourly return</p>
+              <h3 id="chartTitle" class="text-sm font-semibold text-slate-200">Real Take-Home Pay Per Extra Hour (£/hr)</h3>
+              <p id="chartSubtitle" class="text-xs text-slate-400">Green = Work Allowance zone | Amber = 55% UC taper | Red = Cliff drop</p>
             </div>
             <div class="inline-flex rounded-lg bg-slate-950 p-1 border border-slate-800">
               <button id="btnHourlyChart" onclick="setChartMode('hourly')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-emerald-500 text-slate-950 transition">
@@ -252,10 +252,10 @@
     const WORKER_URL = "https://cliffguard-proxy.husainicecream.workers.dev";
 
     const BOROUGHS = {
-      barking: { name: "Barking & Dagenham", lhaCap: 1150, ctrStepThreshold: 950, ctrLossMonthly: 38, grantNote: "Barking & Dagenham Household Support Fund & Council Tax Support" },
-      newham: { name: "Newham", lhaCap: 1350, ctrStepThreshold: 1020, ctrLossMonthly: 42, grantNote: "Newham Our Newham Money & Council Tax Reduction scheme" },
-      tower_hamlets: { name: "Tower Hamlets", lhaCap: 1550, ctrStepThreshold: 1100, ctrLossMonthly: 45, grantNote: "Tower Hamlets Resident Support Scheme & CTR" },
-      kingston: { name: "Kingston upon Thames", lhaCap: 1300, ctrStepThreshold: 980, ctrLossMonthly: 40, grantNote: "Kingston Household Support Fund & Council Tax Reduction" }
+      barking: { name: "Barking & Dagenham", lhaCap: 1150, ctrStepThreshold: 820, ctrLossMonthly: 38, grantNote: "Barking & Dagenham Household Support Fund & Council Tax Support" },
+      newham: { name: "Newham", lhaCap: 1350, ctrStepThreshold: 880, ctrLossMonthly: 42, grantNote: "Newham Our Newham Money & Council Tax Reduction scheme" },
+      tower_hamlets: { name: "Tower Hamlets", lhaCap: 1550, ctrStepThreshold: 940, ctrLossMonthly: 45, grantNote: "Tower Hamlets Resident Support Scheme & CTR" },
+      kingston: { name: "Kingston upon Thames", lhaCap: 1300, ctrStepThreshold: 860, ctrLossMonthly: 40, grantNote: "Kingston Household Support Fund & Council Tax Reduction" }
     };
 
     const RATES_2026 = {
@@ -268,13 +268,13 @@
       ucWorkAllowanceNoHousing: 710.00,
       ucTaperRate: 0.55,
       fsmMonthlyValue: 41.25,
-      schoolGrantMonthlyValue: 20.00,
+      schoolGrantMonthlyValue: 22.00,
       schoolGrantNetCliff: 616.67
     };
 
     let chartInstance = null;
-    let chartMode = "hourly"; // "hourly" or "total"
-    let bestExtraHoursGlobal = 6;
+    let chartMode = "hourly";
+    let bestExtraHoursGlobal = 2;
 
     function calculateMonth(weeklyHours, hourlyRate, housingCost, hasChild, commuteCost, usePension, boroughKey) {
       const borough = BOROUGHS[boroughKey] || BOROUGHS.barking;
@@ -303,7 +303,6 @@
       let passportedValue = 0;
       let cliffNotes = [];
 
-      // Borough Council Tax Reduction cliff step
       const ctrValue = netEarnedPay <= borough.ctrStepThreshold ? borough.ctrLossMonthly : 0;
       passportedValue += ctrValue;
       if (netEarnedPay > borough.ctrStepThreshold && weeklyHours > 0) {
@@ -362,15 +361,17 @@
       const housingCost = parseFloat(document.getElementById("housingCost").value) || 0;
       const rawCommuteCost = parseFloat(document.getElementById("commuteCost").value) || 0;
       const consolidate = document.getElementById("consolidateShifts").checked;
-      const effectiveCommute = consolidate ? 0 : rawCommuteCost;
       const hasChild = document.getElementById("hasChild").checked;
       const usePension = document.getElementById("pensionSacrifice").checked;
+
+      // Proportional commute scaling relative to a 10-hour extra block
+      const scaledCommute = (hrs) => consolidate ? 0 : rawCommuteCost * (hrs / 10);
 
       document.getElementById("extraHoursLabel").textContent = `+${extraHours} hrs/wk`;
       document.getElementById("boroughSupportBadge").textContent = `Local Borough Context: ${borough.name} (LHA Cap £${borough.lhaCap}/mo)`;
 
       const baseline = calculateMonth(baseHours, hourlyRate, housingCost, hasChild, 0, usePension, boroughKey);
-      const proposed = calculateMonth(baseHours + extraHours, hourlyRate, housingCost, hasChild, effectiveCommute, usePension, boroughKey);
+      const proposed = calculateMonth(baseHours + extraHours, hourlyRate, housingCost, hasChild, scaledCommute(extraHours), usePension, boroughKey);
 
       const grossDelta = proposed.grossMonthly - baseline.grossMonthly;
       const netDelta = proposed.totalNetResources - baseline.totalNetResources;
@@ -393,40 +394,43 @@
         cliffEl.textContent = "Move slider to test extra hours";
         rateCard.className = "bg-slate-900 border border-slate-800 rounded-2xl p-4";
         rateText.className = "text-2xl font-bold text-white mt-1";
-      } else if (realHourlyWage < hourlyRate * 0.48) {
-        cliffEl.textContent = proposed.cliffNotes[0] || "Severe taper + travel compression";
+      } else if (realHourlyWage < hourlyRate * 0.45) {
+        cliffEl.textContent = proposed.cliffNotes[0] || "Severe taper + cliff compression";
         rateCard.className = "bg-slate-900 border border-rose-500/50 rounded-2xl p-4";
         rateText.className = "text-2xl font-bold text-rose-400 mt-1";
+      } else if (realHourlyWage < hourlyRate * 0.65) {
+        cliffEl.textContent = "55% UC taper zone";
+        rateCard.className = "bg-slate-900 border border-amber-500/50 rounded-2xl p-4";
+        rateText.className = "text-2xl font-bold text-amber-400 mt-1";
       } else {
-        cliffEl.textContent = "Strong retention zone";
+        cliffEl.textContent = "High retention zone";
         rateCard.className = "bg-slate-900 border border-emerald-500/50 rounded-2xl p-4";
         rateText.className = "text-2xl font-bold text-emerald-400 mt-1";
       }
 
-      // Compute Sweet Spot across +2 to +24 extra hours
-      let bestScore = -999;
-      let bestExtra = 4;
+      // Smart Sweet Spot: find the highest extra hours that still preserves strong hourly retention, or best overall hourly rate
+      let bestExtra = 2;
       let bestWage = 0;
       const maxExtra = Math.max(2, 40 - baseHours);
       for (let e = 2; e <= Math.min(24, maxExtra); e += 2) {
-        const test = calculateMonth(baseHours + e, hourlyRate, housingCost, hasChild, effectiveCommute, usePension, boroughKey);
+        const test = calculateMonth(baseHours + e, hourlyRate, housingCost, hasChild, scaledCommute(e), usePension, boroughKey);
         const w = (test.totalNetResources - baseline.totalNetResources) / (e * 4.333);
-        const score = w * Math.sqrt(e); // Balances good hourly rate with meaningful total extra hours
-        if (score > bestScore) {
-          bestScore = score;
-          bestExtra = e;
-          bestWage = w;
+        if (e === 2 || w >= hourlyRate * 0.55 || w > bestWage) {
+          if (w >= bestWage * 0.92 || w >= hourlyRate * 0.55) {
+            bestExtra = e;
+            bestWage = w;
+          }
         }
       }
       bestExtraHoursGlobal = bestExtra;
       document.getElementById("sweetSpotText").textContent =
-        `For your profile, adding +${bestExtra} hrs/wk (total ${baseHours + bestExtra} hrs) yields £${bestWage.toFixed(2)}/hr real take-home pay before steeper cliffs hit.`;
+        `Stop at +${bestExtra} hrs/wk (total ${baseHours + bestExtra} hrs) to earn £${bestWage.toFixed(2)}/hr real take-home pay before steeper benefit cliffs hit.`;
 
-      updateChart(hourlyRate, housingCost, hasChild, effectiveCommute, usePension, baseHours, boroughKey);
+      updateChart(hourlyRate, housingCost, hasChild, scaledCommute, usePension, baseHours, boroughKey);
       updateLocalFallbackDiagnosis(baseHours, extraHours, hourlyRate, realHourlyWage, proposed, borough);
     }
 
-    function updateChart(hourlyRate, housingCost, hasChild, effectiveCommute, usePension, baseHours, boroughKey) {
+    function updateChart(hourlyRate, housingCost, hasChild, scaledCommute, usePension, baseHours, boroughKey) {
       const ctx = document.getElementById("cliffChart").getContext("2d");
       if (chartInstance) chartInstance.destroy();
 
@@ -442,13 +446,13 @@
         for (let extra = 2; extra <= 28; extra += 2) {
           if (baseHours + extra > 44) break;
           labels.push(`+${extra}h`);
-          const res = calculateMonth(baseHours + extra, hourlyRate, housingCost, hasChild, effectiveCommute, usePension, boroughKey);
+          const res = calculateMonth(baseHours + extra, hourlyRate, housingCost, hasChild, scaledCommute(extra), usePension, boroughKey);
           const realW = (res.totalNetResources - baseline.totalNetResources) / (extra * 4.333);
           const roundedW = Math.max(0, Number(realW.toFixed(2)));
           hourlyValues.push(roundedW);
 
           if (roundedW >= hourlyRate * 0.65) barColors.push("#10b981");
-          else if (roundedW >= hourlyRate * 0.42) barColors.push("#f59e0b");
+          else if (roundedW >= hourlyRate * 0.45) barColors.push("#f59e0b");
           else barColors.push("#f43f5e");
         }
 
@@ -488,7 +492,7 @@
 
         for (let h = 0; h <= 40; h += 2) {
           labels.push(`${h}h`);
-          const comm = h > baseHours ? effectiveCommute : 0;
+          const comm = h > baseHours ? scaledCommute(h - baseHours) : 0;
           const res = calculateMonth(h, hourlyRate, housingCost, hasChild, comm, usePension, boroughKey);
           netSeries.push(Math.round(res.totalNetResources));
           grossSeries.push(Math.round(res.grossMonthly));
@@ -534,7 +538,7 @@
       if (type === "parent") {
         document.getElementById("boroughSelect").value = "barking";
         document.getElementById("hourlyRate").value = 12.71;
-        document.getElementById("baseHours").value = 12;
+        document.getElementById("baseHours").value = 8;
         document.getElementById("extraHours").value = 10;
         document.getElementById("housingCost").value = 1100;
         document.getElementById("commuteCost").value = 45;
@@ -542,7 +546,7 @@
       } else if (type === "retail") {
         document.getElementById("boroughSelect").value = "newham";
         document.getElementById("hourlyRate").value = 12.80;
-        document.getElementById("baseHours").value = 16;
+        document.getElementById("baseHours").value = 10;
         document.getElementById("extraHours").value = 12;
         document.getElementById("housingCost").value = 850;
         document.getElementById("commuteCost").value = 60;
@@ -550,7 +554,7 @@
       } else if (type === "care") {
         document.getElementById("boroughSelect").value = "tower_hamlets";
         document.getElementById("hourlyRate").value = 14.20;
-        document.getElementById("baseHours").value = 24;
+        document.getElementById("baseHours").value = 16;
         document.getElementById("extraHours").value = 8;
         document.getElementById("housingCost").value = 1050;
         document.getElementById("commuteCost").value = 35;
