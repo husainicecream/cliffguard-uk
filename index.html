@@ -9,27 +9,29 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
 
-  <!-- Top Header -->
-  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-20">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+  <!-- Sticky Header -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div>
         <div class="flex items-center gap-2">
-          <span class="px-2 py-0.5 text-xs font-semibold rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">2026/27 UK RATES</span>
+          <span class="px-2 py-0.5 text-[11px] font-bold rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">2026/27 UK & LONDON RATES</span>
           <span class="text-xs text-slate-400">East London AI Summit · Community Impact</span>
         </div>
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
-          CliffGuard UK <span class="text-emerald-400 font-normal text-base sm:text-lg">— Should I Take That Extra Shift?</span>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white mt-0.5">
+          CliffGuard UK <span class="text-emerald-400 font-normal text-sm sm:text-base">— Should I Take That Extra Shift?</span>
         </h1>
       </div>
+
+      <!-- Quick Community Presets -->
       <div class="flex flex-wrap gap-2">
         <button onclick="loadPreset('parent')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-500 transition">
-          Preset 1: Single Parent (Barking)
+          Barking Single Parent
         </button>
         <button onclick="loadPreset('retail')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-500 transition">
-          Preset 2: Retail Shift Worker
+          Newham Retail Worker
         </button>
         <button onclick="loadPreset('care')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-500 transition">
-          Preset 3: Care Worker Raise
+          Care Worker Raise
         </button>
       </div>
     </div>
@@ -37,35 +39,68 @@
 
   <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- AI Natural Language Scenario Input -->
+    <!-- Step 1: Multimodal AI Input (Text OR Rota/Payslip Photo) -->
     <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
-      <div class="flex items-center justify-between mb-2">
-        <h2 class="text-sm font-semibold uppercase tracking-wider text-emerald-400">1. Describe Your Situation in Plain English (AI Extractor)</h2>
-        <span id="aiModeBadge" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400">AI Ready</span>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-emerald-400">1. Describe Your Shift Offer OR Upload a Rota / Payslip Photo</h2>
+          <p class="text-xs text-slate-400">Gemini 2.5 Flash extracts hours, pay rates, and household context automatically.</p>
+        </div>
+        <span id="aiModeBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-800 text-emerald-300 border border-slate-700">Gemini Ready</span>
       </div>
-      <div class="flex flex-col sm:flex-row gap-3">
+
+      <div class="flex flex-col md:flex-row gap-3">
         <input
           id="naturalInput"
           type="text"
-          placeholder="e.g. Single parent with 1 child, paying £1100 rent, working 12 hrs at £12.71/hr. Boss offered 10 extra hours and bus costs £3.50/day."
+          placeholder="e.g. Single parent in Barking with 1 kid, £1,100 rent, working 12 hrs at £12.71/hr. Manager offered 10 extra hours..."
           class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
         />
-        <button
-          id="parseBtn"
-          onclick="parseScenarioWithAI()"
-          class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition shrink-0"
-        >
-          Auto-Fill Simulator
-        </button>
+        <div class="flex gap-2 shrink-0">
+          <button
+            id="parseBtn"
+            onclick="parseScenarioWithAI()"
+            class="px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition"
+          >
+            Auto-Fill from Text
+          </button>
+
+          <label class="px-4 py-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-semibold text-sm cursor-pointer transition flex items-center gap-1.5">
+            <span>Scan Rota / Payslip</span>
+            <input id="imageUpload" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+          </label>
+        </div>
       </div>
+      <p id="visionStatus" class="text-xs text-sky-300 mt-2 hidden"></p>
     </section>
 
-    <!-- Main Grid: Controls + Metrics & Chart -->
+    <!-- Sweet-Spot Banner -->
+    <section id="sweetSpotBanner" class="bg-gradient-to-r from-emerald-950/90 via-slate-900 to-slate-900 border border-emerald-500/40 rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 text-xs font-bold uppercase rounded-lg bg-emerald-500 text-slate-950">Optimal Sweet Spot</span>
+        <p id="sweetSpotText" class="text-sm text-slate-200 font-medium">Calculating optimal shift block...</p>
+      </div>
+      <button onclick="applySweetSpot()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition">
+        Jump Slider to Sweet Spot
+      </button>
+    </section>
+
+    <!-- Main Interactive Workspace -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-      <!-- Left Column: Parameters -->
-      <section class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
-        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">2. Adjust Your Shift & Household Inputs</h2>
+      <!-- Left Controls -->
+      <section class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">2. Fine-Tune London Household & Shift Inputs</h2>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">London Borough (Local LHA & Council Tax Support)</label>
+          <select id="boroughSelect" onchange="recalculate()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+            <option value="barking">Barking & Dagenham (Outer East London)</option>
+            <option value="newham">Newham (Inner East London)</option>
+            <option value="tower_hamlets">Tower Hamlets (Inner East London)</option>
+            <option value="kingston">Kingston upon Thames (South West London)</option>
+          </select>
+        </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -94,28 +129,32 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Monthly Rent / Housing (£)</label>
+            <label class="block text-xs text-slate-400 mb-1">Monthly Rent (£)</label>
             <input id="housingCost" type="number" step="50" value="1100" oninput="recalculate()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Extra Shift Commute (£/mo)</label>
+            <label class="block text-xs text-slate-400 mb-1">Extra Shift TfL Travel (£/mo)</label>
             <input id="commuteCost" type="number" step="5" value="45" oninput="recalculate()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
           </div>
         </div>
 
-        <div class="space-y-2 pt-1">
+        <div class="space-y-2.5 pt-1 border-t border-slate-800">
           <label class="flex items-center gap-2.5 text-sm text-slate-300 cursor-pointer">
             <input id="hasChild" type="checkbox" checked onchange="recalculate()" class="rounded accent-emerald-500 w-4 h-4" />
-            <span>Supporting a child (unlocks UC Work Allowance + School Grants)</span>
+            <span>Supporting a child (UC Work Allowance + School Grants)</span>
           </label>
-          <label class="flex items-center gap-2.5 text-sm text-slate-300 cursor-pointer">
+          <label class="flex items-center gap-2.5 text-sm text-emerald-300 cursor-pointer bg-emerald-950/40 border border-emerald-500/30 p-2.5 rounded-xl">
             <input id="pensionSacrifice" type="checkbox" onchange="recalculate()" class="rounded accent-emerald-500 w-4 h-4" />
-            <span><strong>Beat-the-Cliff Move:</strong> Put 8% into Workplace Pension</span>
+            <span><strong>Beat-the-Cliff Fix #1:</strong> 8% Workplace Pension Sacrifice</span>
+          </label>
+          <label class="flex items-center gap-2.5 text-sm text-sky-300 cursor-pointer bg-sky-950/30 border border-sky-500/30 p-2.5 rounded-xl">
+            <input id="consolidateShifts" type="checkbox" onchange="recalculate()" class="rounded accent-sky-500 w-4 h-4" />
+            <span><strong>Beat-the-Cliff Fix #2:</strong> Group onto Existing Days (0 Extra TfL Fares)</span>
           </label>
         </div>
       </section>
 
-      <!-- Right Column: Impact Cards + Chart -->
+      <!-- Right KPIs & Dual-Mode Cliff Chart -->
       <section class="lg:col-span-7 space-y-5">
 
         <!-- 3 KPI Cards -->
@@ -129,7 +168,7 @@
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
             <p class="text-xs text-slate-400">Real Take-Home Gain</p>
             <p id="realGain" class="text-2xl font-bold text-amber-400 mt-1">+£182/mo</p>
-            <p id="deductionSummary" class="text-xs text-slate-500 mt-1">After Tax, NI, UC taper & travel</p>
+            <p id="pensionBonusNote" class="text-xs text-slate-500 mt-1">After Tax, NI, UC, CTR & travel</p>
           </div>
 
           <div id="effectiveRateCard" class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4">
@@ -139,11 +178,21 @@
           </div>
         </div>
 
-        <!-- Chart Container -->
+        <!-- Chart Card with View Switcher -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h3 class="text-sm font-semibold text-slate-200">Total Monthly Net Income vs. Weekly Hours Worked</h3>
-            <span class="text-xs text-slate-400">Flat/dipping sections = Benefit Trap Zones</span>
+            <div>
+              <h3 id="chartTitle" class="text-sm font-semibold text-slate-200">Real Hourly Wage (£/hr) Across Weekly Hours</h3>
+              <p id="chartSubtitle" class="text-xs text-slate-400">Red bars show where benefit cliffs & tapers crush your hourly return</p>
+            </div>
+            <div class="inline-flex rounded-lg bg-slate-950 p-1 border border-slate-800">
+              <button id="btnHourlyChart" onclick="setChartMode('hourly')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-emerald-500 text-slate-950 transition">
+                Hourly Cliff (£/hr)
+              </button>
+              <button id="btnTotalChart" onclick="setChartMode('total')" class="px-2.5 py-1 text-xs font-semibold rounded-md text-slate-400 hover:text-white transition">
+                Total Net (£/mo)
+              </button>
+            </div>
           </div>
           <div class="h-64">
             <canvas id="cliffChart"></canvas>
@@ -152,30 +201,47 @@
       </section>
     </div>
 
-    <!-- AI Strategist & Action Plan -->
+    <!-- Step 3: AI Strategist, Copy Message & Voice Readout -->
     <section class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6 shadow-lg">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h2 class="text-base font-bold text-white">3. AI "Beat the Cliff" Strategy & Action Plan</h2>
-          <p class="text-xs text-slate-400">Analyzes your exact curve and drafts practical steps to keep more of what you earn.</p>
+          <h2 class="text-base font-bold text-white">3. AI "Beat the Cliff" Strategy & Manager Negotiation Copilot</h2>
+          <p id="boroughSupportBadge" class="text-xs text-emerald-400 mt-0.5">Local Borough Context: Barking & Dagenham</p>
         </div>
-        <button
-          id="adviseBtn"
-          onclick="generateAIStrategy()"
-          class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition"
-        >
-          Generate AI Strategy & Manager Message
-        </button>
+        <div class="flex flex-wrap gap-2">
+          <button
+            onclick="speakSummary()"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs transition"
+          >
+            Listen Aloud
+          </button>
+          <button
+            id="adviseBtn"
+            onclick="generateAIStrategy()"
+            class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition"
+          >
+            Generate AI Strategy & Message
+          </button>
+        </div>
       </div>
 
-      <div id="aiAdviceOutput" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-300">
-        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
-          <p class="text-xs font-semibold uppercase text-emerald-400 mb-1">Curve Diagnosis</p>
-          <p id="diagnosisText">Adjust the slider or click "Generate AI Strategy" to see where your effective hourly rate drops and how to avoid cliff thresholds.</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-300">
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-2">
+          <p class="text-xs font-semibold uppercase text-emerald-400">Plain-English Curve Diagnosis</p>
+          <p id="diagnosisText">Adjust the slider or click "Generate AI Strategy & Message" to get a tailored breakdown.</p>
+          <p id="boroughTipText" class="text-xs text-amber-300/90 pt-1 border-t border-slate-800/80"></p>
         </div>
-        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
-          <p class="text-xs font-semibold uppercase text-sky-400 mb-1">Ready-to-Send Shift Proposal</p>
-          <p id="messageDraftText" class="italic text-slate-400">"Hi, I’d love to take on the extra hours. To keep my commute costs manageable, could we group them onto my existing shift days rather than adding separate short days?"</p>
+
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <p class="text-xs font-semibold uppercase text-sky-400">Ready-to-Send Shift Proposal</p>
+              <button id="copyBtn" onclick="copyManagerMessage()" class="text-xs px-2.5 py-1 rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 transition">
+                Copy Message
+              </button>
+            </div>
+            <p id="messageDraftText" class="italic text-slate-300">"Hi, I’d love to take on the extra hours. To keep my TfL commute costs manageable, could we group them onto my existing shift days rather than adding separate short days?"</p>
+          </div>
         </div>
       </div>
     </section>
@@ -183,12 +249,17 @@
   </main>
 
   <script>
-    // Replace with your deployed Cloudflare Worker URL once live
-    const WORKER_URL = "https://cliffguard-proxy.husainicecream.workers.dev/";
+    const WORKER_URL = "https://cliffguard-proxy.husainicecream.workers.dev";
 
-    // Official 2026/27 UK Tax, NI & Universal Credit Constants
+    const BOROUGHS = {
+      barking: { name: "Barking & Dagenham", lhaCap: 1150, ctrStepThreshold: 950, ctrLossMonthly: 38, grantNote: "Barking & Dagenham Household Support Fund & Council Tax Support" },
+      newham: { name: "Newham", lhaCap: 1350, ctrStepThreshold: 1020, ctrLossMonthly: 42, grantNote: "Newham Our Newham Money & Council Tax Reduction scheme" },
+      tower_hamlets: { name: "Tower Hamlets", lhaCap: 1550, ctrStepThreshold: 1100, ctrLossMonthly: 45, grantNote: "Tower Hamlets Resident Support Scheme & CTR" },
+      kingston: { name: "Kingston upon Thames", lhaCap: 1300, ctrStepThreshold: 980, ctrLossMonthly: 40, grantNote: "Kingston Household Support Fund & Council Tax Reduction" }
+    };
+
     const RATES_2026 = {
-      taxFreeMonthly: 1048,       // £12,570 / 12
+      taxFreeMonthly: 1048,
       incomeTaxRate: 0.20,
       employeeNIRate: 0.08,
       ucSingleOver25: 424.90,
@@ -196,28 +267,29 @@
       ucWorkAllowanceHousing: 427.00,
       ucWorkAllowanceNoHousing: 710.00,
       ucTaperRate: 0.55,
-      fsmMonthlyValue: 41.25,     // £495/yr passported UC Free School Meals
-      schoolGrantMonthlyValue: 20.00, // ~£240/yr uniform/holiday grant cliff at £7,400/yr (£616.67/mo) net
+      fsmMonthlyValue: 41.25,
+      schoolGrantMonthlyValue: 20.00,
       schoolGrantNetCliff: 616.67
     };
 
     let chartInstance = null;
+    let chartMode = "hourly"; // "hourly" or "total"
+    let bestExtraHoursGlobal = 6;
 
-    function calculateMonth(weeklyHours, hourlyRate, housingCost, hasChild, commuteCost, usePension) {
+    function calculateMonth(weeklyHours, hourlyRate, housingCost, hasChild, commuteCost, usePension, boroughKey) {
+      const borough = BOROUGHS[boroughKey] || BOROUGHS.barking;
       const grossMonthly = weeklyHours * hourlyRate * 4.333;
       const pensionContribution = usePension ? grossMonthly * 0.08 : 0;
       const taxableGross = Math.max(0, grossMonthly - pensionContribution);
 
-      // Income Tax & Employee NI (2026/27)
       const taxableAboveAllowance = Math.max(0, taxableGross - RATES_2026.taxFreeMonthly);
       const incomeTax = taxableAboveAllowance * RATES_2026.incomeTaxRate;
       const nationalInsurance = taxableAboveAllowance * RATES_2026.employeeNIRate;
       const netEarnedPay = taxableGross - incomeTax - nationalInsurance;
 
-      // Universal Credit Entitlement
       const maxUC = RATES_2026.ucSingleOver25
         + (hasChild ? RATES_2026.ucChildElement : 0)
-        + Math.min(housingCost, 950); // Capped London LHA approximation
+        + Math.min(housingCost, borough.lhaCap);
 
       let workAllowance = 0;
       if (hasChild) {
@@ -228,19 +300,23 @@
       const ucReduction = earningsSubjectToTaper * RATES_2026.ucTaperRate;
       const ucAward = Math.max(0, maxUC - ucReduction);
 
-      // Passported & Cliff-Edge Benefits
       let passportedValue = 0;
       let cliffNotes = [];
 
+      // Borough Council Tax Reduction cliff step
+      const ctrValue = netEarnedPay <= borough.ctrStepThreshold ? borough.ctrLossMonthly : 0;
+      passportedValue += ctrValue;
+      if (netEarnedPay > borough.ctrStepThreshold && weeklyHours > 0) {
+        cliffNotes.push(`${borough.name} Council Tax Support step-down (-£${borough.ctrLossMonthly}/mo)`);
+      }
+
       if (hasChild) {
-        // 1. Universal UC Free School Meals lost the moment UC hits £0
         if (ucAward > 0) {
           passportedValue += RATES_2026.fsmMonthlyValue;
         } else {
           cliffNotes.push("UC hit £0: Free School Meals & NHS help cut off");
         }
 
-        // 2. Linked school uniform & holiday grants cut off above £616.67/mo net
         if (netEarnedPay <= RATES_2026.schoolGrantNetCliff) {
           passportedValue += RATES_2026.schoolGrantMonthlyValue;
         } else {
@@ -261,19 +337,40 @@
       };
     }
 
+    function setChartMode(mode) {
+      chartMode = mode;
+      document.getElementById("btnHourlyChart").className = mode === "hourly"
+        ? "px-2.5 py-1 text-xs font-semibold rounded-md bg-emerald-500 text-slate-950 transition"
+        : "px-2.5 py-1 text-xs font-semibold rounded-md text-slate-400 hover:text-white transition";
+      document.getElementById("btnTotalChart").className = mode === "total"
+        ? "px-2.5 py-1 text-xs font-semibold rounded-md bg-emerald-500 text-slate-950 transition"
+        : "px-2.5 py-1 text-xs font-semibold rounded-md text-slate-400 hover:text-white transition";
+      recalculate();
+    }
+
+    function applySweetSpot() {
+      document.getElementById("extraHours").value = bestExtraHoursGlobal;
+      recalculate();
+    }
+
     function recalculate() {
+      const boroughKey = document.getElementById("boroughSelect").value;
+      const borough = BOROUGHS[boroughKey];
       const hourlyRate = parseFloat(document.getElementById("hourlyRate").value) || 12.71;
       const baseHours = parseFloat(document.getElementById("baseHours").value) || 0;
       const extraHours = parseFloat(document.getElementById("extraHours").value) || 0;
       const housingCost = parseFloat(document.getElementById("housingCost").value) || 0;
-      const commuteCost = parseFloat(document.getElementById("commuteCost").value) || 0;
+      const rawCommuteCost = parseFloat(document.getElementById("commuteCost").value) || 0;
+      const consolidate = document.getElementById("consolidateShifts").checked;
+      const effectiveCommute = consolidate ? 0 : rawCommuteCost;
       const hasChild = document.getElementById("hasChild").checked;
       const usePension = document.getElementById("pensionSacrifice").checked;
 
       document.getElementById("extraHoursLabel").textContent = `+${extraHours} hrs/wk`;
+      document.getElementById("boroughSupportBadge").textContent = `Local Borough Context: ${borough.name} (LHA Cap £${borough.lhaCap}/mo)`;
 
-      const baseline = calculateMonth(baseHours, hourlyRate, housingCost, hasChild, 0, usePension);
-      const proposed = calculateMonth(baseHours + extraHours, hourlyRate, housingCost, hasChild, commuteCost, usePension);
+      const baseline = calculateMonth(baseHours, hourlyRate, housingCost, hasChild, 0, usePension, boroughKey);
+      const proposed = calculateMonth(baseHours + extraHours, hourlyRate, housingCost, hasChild, effectiveCommute, usePension, boroughKey);
 
       const grossDelta = proposed.grossMonthly - baseline.grossMonthly;
       const netDelta = proposed.totalNetResources - baseline.totalNetResources;
@@ -281,8 +378,11 @@
       const realHourlyWage = extraMonthlyHours > 0 ? (netDelta / extraMonthlyHours) : hourlyRate;
 
       document.getElementById("grossGain").textContent = `+£${grossDelta.toFixed(0)}/mo`;
-      document.getElementById("contractRateDisplay").textContent = `At £${hourlyRate.toFixed(2)}/hr headline rate`;
+      document.getElementById("contractRateDisplay").textContent = `At £${hourlyRate.toFixed(2)}/hr contract rate`;
       document.getElementById("realGain").textContent = `${netDelta >= 0 ? "+" : ""}£${netDelta.toFixed(0)}/mo`;
+      document.getElementById("pensionBonusNote").textContent = usePension
+        ? `Includes +£${(proposed.pensionContribution - baseline.pensionContribution).toFixed(0)}/mo pension saved`
+        : "After Tax, NI, UC, CTR & travel";
       document.getElementById("realHourlyRate").textContent = `£${realHourlyWage.toFixed(2)}/hr`;
 
       const cliffEl = document.getElementById("cliffWarning");
@@ -293,121 +393,189 @@
         cliffEl.textContent = "Move slider to test extra hours";
         rateCard.className = "bg-slate-900 border border-slate-800 rounded-2xl p-4";
         rateText.className = "text-2xl font-bold text-white mt-1";
-      } else if (realHourlyWage < hourlyRate * 0.45) {
-        cliffEl.textContent = proposed.cliffNotes[0] || "Severe taper + commute compression";
+      } else if (realHourlyWage < hourlyRate * 0.48) {
+        cliffEl.textContent = proposed.cliffNotes[0] || "Severe taper + travel compression";
         rateCard.className = "bg-slate-900 border border-rose-500/50 rounded-2xl p-4";
         rateText.className = "text-2xl font-bold text-rose-400 mt-1";
       } else {
-        cliffEl.textContent = "Healthy retention zone";
+        cliffEl.textContent = "Strong retention zone";
         rateCard.className = "bg-slate-900 border border-emerald-500/50 rounded-2xl p-4";
         rateText.className = "text-2xl font-bold text-emerald-400 mt-1";
       }
 
-      updateChart(hourlyRate, housingCost, hasChild, commuteCost, usePension, baseHours, baseHours + extraHours);
-      updateLocalFallbackDiagnosis(baseHours, extraHours, hourlyRate, realHourlyWage, proposed);
+      // Compute Sweet Spot across +2 to +24 extra hours
+      let bestScore = -999;
+      let bestExtra = 4;
+      let bestWage = 0;
+      const maxExtra = Math.max(2, 40 - baseHours);
+      for (let e = 2; e <= Math.min(24, maxExtra); e += 2) {
+        const test = calculateMonth(baseHours + e, hourlyRate, housingCost, hasChild, effectiveCommute, usePension, boroughKey);
+        const w = (test.totalNetResources - baseline.totalNetResources) / (e * 4.333);
+        const score = w * Math.sqrt(e); // Balances good hourly rate with meaningful total extra hours
+        if (score > bestScore) {
+          bestScore = score;
+          bestExtra = e;
+          bestWage = w;
+        }
+      }
+      bestExtraHoursGlobal = bestExtra;
+      document.getElementById("sweetSpotText").textContent =
+        `For your profile, adding +${bestExtra} hrs/wk (total ${baseHours + bestExtra} hrs) yields £${bestWage.toFixed(2)}/hr real take-home pay before steeper cliffs hit.`;
+
+      updateChart(hourlyRate, housingCost, hasChild, effectiveCommute, usePension, baseHours, boroughKey);
+      updateLocalFallbackDiagnosis(baseHours, extraHours, hourlyRate, realHourlyWage, proposed, borough);
     }
 
-    function updateChart(hourlyRate, housingCost, hasChild, commuteCost, usePension, baseHours, targetHours) {
-      const labels = [];
-      const netSeries = [];
-      const grossSeries = [];
-
-      for (let h = 0; h <= 40; h += 2) {
-        labels.push(`${h}h`);
-        const extraCommute = h > baseHours ? commuteCost : 0;
-        const res = calculateMonth(h, hourlyRate, housingCost, hasChild, extraCommute, usePension);
-        netSeries.push(Math.round(res.totalNetResources));
-        grossSeries.push(Math.round(res.grossMonthly));
-      }
-
+    function updateChart(hourlyRate, housingCost, hasChild, effectiveCommute, usePension, baseHours, boroughKey) {
       const ctx = document.getElementById("cliffChart").getContext("2d");
       if (chartInstance) chartInstance.destroy();
 
-      chartInstance = new Chart(ctx, {
-        type: "line",
-        data: {
-          labels,
-          datasets: [
-            {
-              label: "Real Total Monthly Income (Wages + UC + Grants - Commute)",
-              data: netSeries,
-              borderColor: "#10b981",
-              backgroundColor: "rgba(16, 185, 129, 0.12)",
-              fill: true,
-              tension: 0.25,
-              pointRadius: 3
-            },
-            {
-              label: "Gross Wages Only",
-              data: grossSeries,
-              borderColor: "#64748b",
-              borderDash: [5, 5],
-              tension: 0.25,
-              pointRadius: 0
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { labels: { color: "#cbd5e1", font: { size: 11 } } }
+      if (chartMode === "hourly") {
+        document.getElementById("chartTitle").textContent = "Real Take-Home Pay Per Extra Hour (£/hr)";
+        document.getElementById("chartSubtitle").textContent = "Green = High return | Amber = 55% UC taper | Red = Benefit cliff drop";
+
+        const labels = [];
+        const hourlyValues = [];
+        const barColors = [];
+        const baseline = calculateMonth(baseHours, hourlyRate, housingCost, hasChild, 0, usePension, boroughKey);
+
+        for (let extra = 2; extra <= 28; extra += 2) {
+          if (baseHours + extra > 44) break;
+          labels.push(`+${extra}h`);
+          const res = calculateMonth(baseHours + extra, hourlyRate, housingCost, hasChild, effectiveCommute, usePension, boroughKey);
+          const realW = (res.totalNetResources - baseline.totalNetResources) / (extra * 4.333);
+          const roundedW = Math.max(0, Number(realW.toFixed(2)));
+          hourlyValues.push(roundedW);
+
+          if (roundedW >= hourlyRate * 0.65) barColors.push("#10b981");
+          else if (roundedW >= hourlyRate * 0.42) barColors.push("#f59e0b");
+          else barColors.push("#f43f5e");
+        }
+
+        chartInstance = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [{
+              label: "Real Hourly Value of Extra Shifts (£/hr)",
+              data: hourlyValues,
+              backgroundColor: barColors,
+              borderRadius: 6
+            }]
           },
-          scales: {
-            x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148, 163, 184, 0.1)" } },
-            y: {
-              ticks: {
-                color: "#94a3b8",
-                callback: (val) => "£" + val
-              },
-              grid: { color: "rgba(148, 163, 184, 0.1)" }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
+              y: {
+                beginAtZero: true,
+                max: Math.ceil(hourlyRate + 2),
+                ticks: { color: "#94a3b8", callback: (v) => "£" + v + "/hr" },
+                grid: { color: "rgba(148, 163, 184, 0.1)" }
+              }
             }
           }
+        });
+      } else {
+        document.getElementById("chartTitle").textContent = "Total Monthly Net Income vs. Weekly Hours Worked";
+        document.getElementById("chartSubtitle").textContent = "Compare contract gross wages against real total household resources";
+
+        const labels = [];
+        const netSeries = [];
+        const grossSeries = [];
+
+        for (let h = 0; h <= 40; h += 2) {
+          labels.push(`${h}h`);
+          const comm = h > baseHours ? effectiveCommute : 0;
+          const res = calculateMonth(h, hourlyRate, housingCost, hasChild, comm, usePension, boroughKey);
+          netSeries.push(Math.round(res.totalNetResources));
+          grossSeries.push(Math.round(res.grossMonthly));
         }
-      });
+
+        chartInstance = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "Real Total Monthly Resources (£)",
+                data: netSeries,
+                borderColor: "#10b981",
+                backgroundColor: "rgba(16, 185, 129, 0.12)",
+                fill: true,
+                tension: 0.25
+              },
+              {
+                label: "Contract Gross Wages (£)",
+                data: grossSeries,
+                borderColor: "#64748b",
+                borderDash: [5, 5],
+                tension: 0.25,
+                pointRadius: 0
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148, 163, 184, 0.1)" } },
+              y: { ticks: { color: "#94a3b8", callback: (v) => "£" + v }, grid: { color: "rgba(148, 163, 184, 0.1)" } }
+            }
+          }
+        });
+      }
     }
 
     function loadPreset(type) {
       if (type === "parent") {
+        document.getElementById("boroughSelect").value = "barking";
         document.getElementById("hourlyRate").value = 12.71;
         document.getElementById("baseHours").value = 12;
         document.getElementById("extraHours").value = 10;
         document.getElementById("housingCost").value = 1100;
         document.getElementById("commuteCost").value = 45;
         document.getElementById("hasChild").checked = true;
-        document.getElementById("pensionSacrifice").checked = false;
       } else if (type === "retail") {
+        document.getElementById("boroughSelect").value = "newham";
         document.getElementById("hourlyRate").value = 12.80;
         document.getElementById("baseHours").value = 16;
         document.getElementById("extraHours").value = 12;
         document.getElementById("housingCost").value = 850;
         document.getElementById("commuteCost").value = 60;
         document.getElementById("hasChild").checked = false;
-        document.getElementById("pensionSacrifice").checked = false;
       } else if (type === "care") {
+        document.getElementById("boroughSelect").value = "tower_hamlets";
         document.getElementById("hourlyRate").value = 14.20;
         document.getElementById("baseHours").value = 24;
         document.getElementById("extraHours").value = 8;
         document.getElementById("housingCost").value = 1050;
         document.getElementById("commuteCost").value = 35;
         document.getElementById("hasChild").checked = true;
-        document.getElementById("pensionSacrifice").checked = false;
       }
+      document.getElementById("pensionSacrifice").checked = false;
+      document.getElementById("consolidateShifts").checked = false;
       recalculate();
     }
 
-    function updateLocalFallbackDiagnosis(baseHours, extraHours, hourlyRate, realHourlyWage, proposed) {
+    function updateLocalFallbackDiagnosis(baseHours, extraHours, hourlyRate, realHourlyWage, proposed, borough) {
       const diag = document.getElementById("diagnosisText");
+      const bTip = document.getElementById("boroughTipText");
+      bTip.textContent = `Local Support: Check ${borough.grantNote} if crossing a Council Tax band.`;
+
       if (extraHours === 0) {
-        diag.textContent = "Drag the Extra Weekly Hours slider above to test whether taking extra shifts actually increases your real take-home pay.";
+        diag.textContent = "Drag the Extra Weekly Hours slider above to test whether taking extra shifts increases your real take-home pay.";
         return;
       }
       const retentionPct = Math.max(0, Math.round((realHourlyWage / hourlyRate) * 100));
       let tip = `Taking +${extraHours} hrs/wk yields £${realHourlyWage.toFixed(2)}/hr in real take-home value (${retentionPct}% of your £${hourlyRate.toFixed(2)} contract rate). `;
       if (proposed.cliffNotes.length > 0) {
-        tip += `Alert: ${proposed.cliffNotes.join("; ")}. Toggle the 8% Workplace Pension checkbox on the left to test reducing your assessable net income.`;
+        tip += `Cliff Alert: ${proposed.cliffNotes.join("; ")}. Toggle the 8% Workplace Pension checkbox on the left to test lowering your assessable net pay.`;
       } else {
-        tip += "Consolidating extra hours onto existing shift days avoids extra TfL bus/Tube caps and boosts real net gain.";
+        tip += "Toggle the 'Group onto Existing Days' fix on the left to see how eliminating extra TfL commute days boosts your net gain.";
       }
       diag.textContent = tip;
     }
@@ -418,8 +586,19 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ task, payload })
       });
-      if (!res.ok) throw new Error("Worker unavailable");
+      if (!res.ok) throw new Error("Worker error");
       return await res.json();
+    }
+
+    function applyExtractedData(data) {
+      if (data.hourlyRate) document.getElementById("hourlyRate").value = data.hourlyRate;
+      if (data.baseHours !== undefined && data.baseHours !== null) document.getElementById("baseHours").value = data.baseHours;
+      if (data.extraHours !== undefined && data.extraHours !== null) document.getElementById("extraHours").value = data.extraHours;
+      if (data.housingCost !== undefined && data.housingCost !== null) document.getElementById("housingCost").value = data.housingCost;
+      if (data.commuteCost !== undefined && data.commuteCost !== null) document.getElementById("commuteCost").value = data.commuteCost;
+      if (typeof data.hasChild === "boolean") document.getElementById("hasChild").checked = data.hasChild;
+      if (data.borough && BOROUGHS[data.borough]) document.getElementById("boroughSelect").value = data.borough;
+      recalculate();
     }
 
     async function parseScenarioWithAI() {
@@ -429,30 +608,48 @@
       btn.textContent = "Extracting...";
       try {
         const data = await callWorkerAI("parse", { text });
-        if (data.hourlyRate) document.getElementById("hourlyRate").value = data.hourlyRate;
-        if (data.baseHours !== undefined) document.getElementById("baseHours").value = data.baseHours;
-        if (data.extraHours !== undefined) document.getElementById("extraHours").value = data.extraHours;
-        if (data.housingCost !== undefined) document.getElementById("housingCost").value = data.housingCost;
-        if (data.commuteCost !== undefined) document.getElementById("commuteCost").value = data.commuteCost;
-        if (typeof data.hasChild === "boolean") document.getElementById("hasChild").checked = data.hasChild;
+        applyExtractedData(data);
         document.getElementById("aiModeBadge").textContent = "Gemini Live";
-        recalculate();
       } catch (e) {
         document.getElementById("aiModeBadge").textContent = "Offline Fallback";
-        // Lightweight regex fallback if Worker isn't deployed yet
-        const rateMatch = text.match(/£(\d+(\.\d+)?)/);
-        if (rateMatch) document.getElementById("hourlyRate").value = parseFloat(rateMatch[1]);
-        if (/child|kid|parent|son|daughter/i.test(text)) document.getElementById("hasChild").checked = true;
-        recalculate();
       } finally {
-        btn.textContent = "Auto-Fill Simulator";
+        btn.textContent = "Auto-Fill from Text";
       }
+    }
+
+    async function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById("visionStatus");
+      statusEl.classList.remove("hidden");
+      statusEl.textContent = `Scanning "${file.name}" with Gemini Vision...`;
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const base64Data = reader.result.split(",")[1];
+        try {
+          const data = await callWorkerAI("vision", {
+            mimeType: file.type || "image/jpeg",
+            base64Data
+          });
+          applyExtractedData(data);
+          document.getElementById("aiModeBadge").textContent = "Gemini Vision Live";
+          statusEl.textContent = data.summary
+            ? `Scanned Rota/Payslip: ${data.summary}`
+            : "Rota/Payslip extracted and simulator updated!";
+        } catch (err) {
+          statusEl.textContent = "Could not scan image right now — try typing your hours above.";
+        }
+      };
+      reader.readAsDataURL(file);
     }
 
     async function generateAIStrategy() {
       const btn = document.getElementById("adviseBtn");
-      btn.textContent = "Thinking...";
+      btn.textContent = "Analyzing Curve...";
+      const boroughKey = document.getElementById("boroughSelect").value;
       const state = {
+        boroughName: BOROUGHS[boroughKey].name,
         hourlyRate: document.getElementById("hourlyRate").value,
         baseHours: document.getElementById("baseHours").value,
         extraHours: document.getElementById("extraHours").value,
@@ -467,15 +664,32 @@
         const data = await callWorkerAI("advise", state);
         if (data.diagnosis) document.getElementById("diagnosisText").textContent = data.diagnosis;
         if (data.managerMessage) document.getElementById("messageDraftText").textContent = data.managerMessage;
+        if (data.boroughTip) document.getElementById("boroughTipText").textContent = `Local Support: ${data.boroughTip}`;
         document.getElementById("aiModeBadge").textContent = "Gemini Live";
       } catch (e) {
         document.getElementById("aiModeBadge").textContent = "Smart Fallback Active";
       } finally {
-        btn.textContent = "Generate AI Strategy & Manager Message";
+        btn.textContent = "Generate AI Strategy & Message";
       }
     }
 
-    // Initialize on load
+    function copyManagerMessage() {
+      const msg = document.getElementById("messageDraftText").textContent;
+      navigator.clipboard.writeText(msg);
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = "Copy Message"), 2000);
+    }
+
+    function speakSummary() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const text = document.getElementById("diagnosisText").textContent;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-GB";
+      window.speechSynthesis.speak(utter);
+    }
+
     recalculate();
   </script>
 </body>
