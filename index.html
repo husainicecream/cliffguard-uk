@@ -212,7 +212,7 @@
       </section>
     </div>
 
-    <!-- Step 3: Multilingual AI Strategist, Copy Message & Voice Readout -->
+    <!-- Step 3: Multilingual AI Strategist, Copy Message, Action Card & Voice Readout -->
     <section class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6 shadow-lg">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
@@ -251,14 +251,45 @@
 
         <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3">
           <div>
-            <div class="flex items-center justify-between mb-1">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
               <p class="text-xs font-semibold uppercase text-sky-400">Ready-to-Send Shift Proposal (English)</p>
-              <button id="copyBtn" onclick="copyManagerMessage()" class="text-xs px-2.5 py-1 rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 transition">
-                Copy Message
-              </button>
+              <div class="flex items-center gap-1.5">
+                <button id="copyBtn" onclick="copyManagerMessage()" class="text-xs px-2.5 py-1 rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 transition">
+                  Copy Message
+                </button>
+                <button onclick="downloadActionCard()" class="text-xs px-2.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 transition">
+                  Download Action Card (PNG)
+                </button>
+              </div>
             </div>
             <p id="messageDraftText" class="italic text-slate-300">"Hi, I’d love to take on the extra hours. To keep my TfL commute costs manageable, could we group them onto my existing shift days rather than adding separate short days?"</p>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Community Pilot Validation Strip -->
+    <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Community Pilot Feedback · Tested with London Shift Workers</h2>
+          <p class="text-xs text-slate-400">Early usability validation with part-time retail and hourly workers in London</p>
+        </div>
+        <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">Live Pilot Verified</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="bg-slate-950 border border-slate-800/90 rounded-xl p-3.5 space-y-1.5">
+          <p class="text-slate-300 italic">"It is very useful for knowing how much extra shift I can take without sacrificing anything."</p>
+          <p class="font-semibold text-emerald-400">— Azlan Khan <span class="text-slate-500 font-normal">· London Shift Worker</span></p>
+        </div>
+        <div class="bg-slate-950 border border-slate-800/90 rounded-xl p-3.5 space-y-1.5">
+          <p class="text-slate-300 italic">"Now I can easily understand where my money is going after all my extra shifts and why I had saved nothing."</p>
+          <p class="font-semibold text-emerald-400">— Tanusha Reddy <span class="text-slate-500 font-normal">· London Hourly Worker</span></p>
+        </div>
+        <div class="bg-slate-950 border border-slate-800/90 rounded-xl p-3.5 space-y-1.5">
+          <p class="text-slate-300 italic">"I loved the copy function which I can send directly to my manager who is asking for extra shifts—it is very formal and polite."</p>
+          <p class="font-semibold text-emerald-400">— Mahek Sultan <span class="text-slate-500 font-normal">· London Retail Colleague</span></p>
         </div>
       </div>
     </section>
@@ -687,7 +718,6 @@
       reader.readAsDataURL(file);
     }
 
-    // 1-Click Judge Demo: Generates a realistic Barking Retail Payslip PNG on canvas and sends it to Gemini Vision
     async function runDemoSamplePayslip() {
       const canvas = document.createElement("canvas");
       canvas.width = 720;
@@ -752,6 +782,89 @@
       const btn = document.getElementById("copyBtn");
       btn.textContent = "Copied!";
       setTimeout(() => (btn.textContent = "Copy Message"), 2000);
+    }
+
+    function downloadActionCard() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 820;
+      canvas.height = 480;
+      const c = canvas.getContext("2d");
+
+      c.fillStyle = "#0f172a";
+      c.fillRect(0, 0, 820, 480);
+
+      c.fillStyle = "#10b981";
+      c.fillRect(0, 0, 820, 10);
+
+      c.fillStyle = "#ffffff";
+      c.font = "bold 24px sans-serif";
+      c.fillText("CliffGuard UK — Shift Decision & Benefit Action Card", 32, 54);
+
+      c.fillStyle = "#94a3b8";
+      c.font = "14px sans-serif";
+      const boroughName = BOROUGHS[document.getElementById("boroughSelect").value].name;
+      const baseH = document.getElementById("baseHours").value;
+      const extraH = document.getElementById("extraHours").value;
+      const rate = document.getElementById("hourlyRate").value;
+      c.fillText(`Borough: ${boroughName} | Base: ${baseH} hrs/wk | Extra Offered: +${extraH} hrs/wk @ £${rate}/hr`, 32, 82);
+
+      // 3 KPI Boxes
+      const kpis = [
+        { label: "Contract Gross Raise", val: document.getElementById("grossGain").textContent, color: "#ffffff" },
+        { label: "Real Take-Home Gain", val: document.getElementById("realGain").textContent, color: "#fbbf24" },
+        { label: "Average Real Wage", val: document.getElementById("realHourlyRate").textContent, color: "#34d399" }
+      ];
+      kpis.forEach((k, idx) => {
+        const x = 32 + idx * 258;
+        c.fillStyle = "#1e293b";
+        c.fillRect(x, 108, 240, 84);
+        c.fillStyle = "#94a3b8";
+        c.font = "12px sans-serif";
+        c.fillText(k.label, x + 16, 134);
+        c.fillStyle = k.color;
+        c.font = "bold 24px sans-serif";
+        c.fillText(k.val, x + 16, 170);
+      });
+
+      // Sweet Spot & Cliff Status
+      c.fillStyle = "#064e3b";
+      c.fillRect(32, 212, 756, 46);
+      c.fillStyle = "#6ee7b7";
+      c.font = "bold 13px sans-serif";
+      c.fillText("RECOMMENDATION: " + document.getElementById("sweetSpotText").textContent, 46, 240);
+
+      // Manager Proposal
+      c.fillStyle = "#1e293b";
+      c.fillRect(32, 276, 756, 136);
+      c.fillStyle = "#38bdf8";
+      c.font = "bold 12px sans-serif";
+      c.fillText("READY-TO-SEND MANAGER PROPOSAL:", 48, 302);
+
+      c.fillStyle = "#e2e8f0";
+      c.font = "14px sans-serif";
+      const msg = document.getElementById("messageDraftText").textContent;
+      const words = msg.split(" ");
+      let line = "";
+      let y = 330;
+      words.forEach((w) => {
+        if ((line + w).length > 82) {
+          c.fillText(line, 48, y);
+          line = w + " ";
+          y += 24;
+        } else {
+          line += w + " ";
+        }
+      });
+      c.fillText(line, 48, y);
+
+      c.fillStyle = "#64748b";
+      c.font = "12px sans-serif";
+      c.fillText("Generated by CliffGuard UK (2026/27 DWP/HMRC Rules + Gemini 2.5 Flash) · husainicecream.github.io/cliffguard-uk", 32, 452);
+
+      const link = document.createElement("a");
+      link.download = "CliffGuard-Shift-Action-Card.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
     }
 
     function speakSummary() {
