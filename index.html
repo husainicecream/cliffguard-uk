@@ -39,14 +39,19 @@
 
   <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- Step 1: Multimodal AI Input (Text OR Rota/Payslip Photo) -->
+    <!-- Step 1: Multimodal AI Input (Text OR Rota/Payslip Photo + 1-Click Judge Demo) -->
     <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <h2 class="text-sm font-semibold uppercase tracking-wider text-emerald-400">1. Describe Your Shift Offer OR Upload a Rota / Payslip Photo</h2>
           <p class="text-xs text-slate-400">Gemini 2.5 Flash extracts hours, pay rates, and household context automatically.</p>
         </div>
-        <span id="aiModeBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-800 text-emerald-300 border border-slate-700">Gemini Ready</span>
+        <div class="flex items-center gap-2">
+          <button onclick="runDemoSamplePayslip()" class="text-xs font-medium px-2.5 py-1 rounded-full bg-sky-950 hover:bg-sky-900 text-sky-300 border border-sky-500/40 transition">
+            Try Sample Barking Payslip
+          </button>
+          <span id="aiModeBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-800 text-emerald-300 border border-slate-700">Gemini Ready</span>
+        </div>
       </div>
 
       <div class="flex flex-col md:flex-row gap-3">
@@ -151,6 +156,12 @@
             <input id="consolidateShifts" type="checkbox" onchange="recalculate()" class="rounded accent-sky-500 w-4 h-4" />
             <span><strong>Beat-the-Cliff Fix #2:</strong> Group onto Existing Days (0 Extra TfL Fares)</span>
           </label>
+
+          <!-- Before vs After Fix Savings Pill -->
+          <div id="fixComparisonBox" class="hidden bg-emerald-500/15 border border-emerald-400/50 rounded-xl p-3 text-xs text-emerald-200">
+            <p class="font-bold uppercase tracking-wider text-emerald-300 mb-0.5">Before vs. After Fix Impact</p>
+            <p id="fixComparisonText"></p>
+          </div>
         </div>
       </section>
 
@@ -167,13 +178,13 @@
 
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
             <p class="text-xs text-slate-400">Real Take-Home Gain</p>
-            <p id="realGain" class="text-2xl font-bold text-amber-400 mt-1">+£260/mo</p>
+            <p id="realGain" class="text-2xl font-bold text-amber-400 mt-1">+£257/mo</p>
             <p id="pensionBonusNote" class="text-xs text-slate-500 mt-1">After Tax, NI, UC, CTR & travel</p>
           </div>
 
           <div id="effectiveRateCard" class="bg-slate-900 border border-amber-500/50 rounded-2xl p-4">
             <p class="text-xs text-slate-400">Average REAL Hourly Wage</p>
-            <p id="realHourlyRate" class="text-2xl font-bold text-amber-400 mt-1">£6.00/hr</p>
+            <p id="realHourlyRate" class="text-2xl font-bold text-amber-400 mt-1">£5.92/hr</p>
             <p id="cliffWarning" class="text-xs text-rose-400 mt-1 font-medium">Cliff hit: School grant lost</p>
           </div>
         </div>
@@ -201,14 +212,20 @@
       </section>
     </div>
 
-    <!-- Step 3: AI Strategist, Copy Message & Voice Readout -->
+    <!-- Step 3: Multilingual AI Strategist, Copy Message & Voice Readout -->
     <section class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6 shadow-lg">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h2 class="text-base font-bold text-white">3. AI "Beat the Cliff" Strategy & Manager Negotiation Copilot</h2>
+          <h2 class="text-base font-bold text-white">3. Multilingual AI Strategy & Manager Negotiation Copilot</h2>
           <p id="boroughSupportBadge" class="text-xs text-emerald-400 mt-0.5">Local Borough Context: Barking & Dagenham</p>
         </div>
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="languageSelect" onchange="generateAIStrategy()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-medium text-emerald-300">
+            <option value="English">Advice in: English</option>
+            <option value="Bengali">Advice in: বাংলা (Bengali)</option>
+            <option value="Urdu">Advice in: اردو (Urdu)</option>
+            <option value="Romanian">Advice in: Română (Romanian)</option>
+          </select>
           <button
             onclick="speakSummary()"
             class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs transition"
@@ -227,7 +244,7 @@
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-300">
         <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-2">
-          <p class="text-xs font-semibold uppercase text-emerald-400">Plain-English Curve Diagnosis</p>
+          <p class="text-xs font-semibold uppercase text-emerald-400">Plain-Language Curve Diagnosis</p>
           <p id="diagnosisText">Adjust the slider or click "Generate AI Strategy & Message" to get a tailored breakdown.</p>
           <p id="boroughTipText" class="text-xs text-amber-300/90 pt-1 border-t border-slate-800/80"></p>
         </div>
@@ -235,7 +252,7 @@
         <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3">
           <div>
             <div class="flex items-center justify-between mb-1">
-              <p class="text-xs font-semibold uppercase text-sky-400">Ready-to-Send Shift Proposal</p>
+              <p class="text-xs font-semibold uppercase text-sky-400">Ready-to-Send Shift Proposal (English)</p>
               <button id="copyBtn" onclick="copyManagerMessage()" class="text-xs px-2.5 py-1 rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 transition">
                 Copy Message
               </button>
@@ -245,6 +262,12 @@
         </div>
       </div>
     </section>
+
+    <!-- Compliance & Methodology Footer -->
+    <footer class="border-t border-slate-800/80 pt-4 pb-6 text-center text-xs text-slate-500 space-y-1">
+      <p><strong>CliffGuard UK</strong> · Built for the East London AI Summit 2026 Hackathon · Powered by deterministic 2026/27 DWP/HMRC rules + Google Gemini 2.5 Flash.</p>
+      <p>Educational decision-support simulator only (models 20% Income Tax, 8% NI, 55% UC taper, £427/£710 Work Allowances, LHA caps & borough CTR steps). Verify personal claims with Citizens Advice or GOV.UK.</p>
+    </footer>
 
   </main>
 
@@ -364,7 +387,6 @@
       const hasChild = document.getElementById("hasChild").checked;
       const usePension = document.getElementById("pensionSacrifice").checked;
 
-      // Proportional commute scaling relative to a 10-hour extra block
       const scaledCommute = (hrs) => consolidate ? 0 : rawCommuteCost * (hrs / 10);
 
       document.getElementById("extraHoursLabel").textContent = `+${extraHours} hrs/wk`;
@@ -385,6 +407,21 @@
         ? `Includes +£${(proposed.pensionContribution - baseline.pensionContribution).toFixed(0)}/mo pension saved`
         : "After Tax, NI, UC, CTR & travel";
       document.getElementById("realHourlyRate").textContent = `£${realHourlyWage.toFixed(2)}/hr`;
+
+      // Before vs After Fix Comparison Box
+      const fixBox = document.getElementById("fixComparisonBox");
+      if ((usePension || consolidate) && extraHours > 0) {
+        const unoptimizedBase = calculateMonth(baseHours, hourlyRate, housingCost, hasChild, 0, false, boroughKey);
+        const unoptimizedProp = calculateMonth(baseHours + extraHours, hourlyRate, housingCost, hasChild, rawCommuteCost * (extraHours / 10), false, boroughKey);
+        const unoptGain = unoptimizedProp.totalNetResources - unoptimizedBase.totalNetResources;
+        const totalValueWithPension = netDelta + (proposed.pensionContribution - baseline.pensionContribution);
+        const netLift = totalValueWithPension - unoptGain;
+        fixBox.classList.remove("hidden");
+        document.getElementById("fixComparisonText").textContent =
+          `Without fixes: +£${unoptGain.toFixed(0)}/mo cash → With fixes: +£${netDelta.toFixed(0)}/mo cash + £${(proposed.pensionContribution - baseline.pensionContribution).toFixed(0)}/mo pension (+£${Math.max(0, netLift).toFixed(0)}/mo total gain!).`;
+      } else {
+        fixBox.classList.add("hidden");
+      }
 
       const cliffEl = document.getElementById("cliffWarning");
       const rateCard = document.getElementById("effectiveRateCard");
@@ -408,7 +445,7 @@
         rateText.className = "text-2xl font-bold text-emerald-400 mt-1";
       }
 
-      // Smart Sweet Spot: highest extra hours before marginal pay plunges below 45% of contract rate
+      // Smart Sweet Spot
       let bestExtra = 2;
       let bestAvgWage = 0;
       const maxExtra = Math.max(2, 40 - baseHours);
@@ -623,38 +660,68 @@
       }
     }
 
+    async function processBase64Vision(mimeType, base64Data, label) {
+      const statusEl = document.getElementById("visionStatus");
+      statusEl.classList.remove("hidden");
+      statusEl.textContent = `Scanning ${label} with Gemini Vision...`;
+      try {
+        const data = await callWorkerAI("vision", { mimeType, base64Data });
+        applyExtractedData(data);
+        document.getElementById("aiModeBadge").textContent = "Gemini Vision Live";
+        statusEl.textContent = data.summary
+          ? `Scanned Payslip: ${data.summary}`
+          : "Rota/Payslip extracted and simulator updated!";
+      } catch (err) {
+        statusEl.textContent = "Could not scan image right now — try typing your hours above.";
+      }
+    }
+
     async function handleImageUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
-      const statusEl = document.getElementById("visionStatus");
-      statusEl.classList.remove("hidden");
-      statusEl.textContent = `Scanning "${file.name}" with Gemini Vision...`;
-
       const reader = new FileReader();
       reader.onload = async () => {
         const base64Data = reader.result.split(",")[1];
-        try {
-          const data = await callWorkerAI("vision", {
-            mimeType: file.type || "image/jpeg",
-            base64Data
-          });
-          applyExtractedData(data);
-          document.getElementById("aiModeBadge").textContent = "Gemini Vision Live";
-          statusEl.textContent = data.summary
-            ? `Scanned Rota/Payslip: ${data.summary}`
-            : "Rota/Payslip extracted and simulator updated!";
-        } catch (err) {
-          statusEl.textContent = "Could not scan image right now — try typing your hours above.";
-        }
+        await processBase64Vision(file.type || "image/jpeg", base64Data, `"${file.name}"`);
       };
       reader.readAsDataURL(file);
+    }
+
+    // 1-Click Judge Demo: Generates a realistic Barking Retail Payslip PNG on canvas and sends it to Gemini Vision
+    async function runDemoSamplePayslip() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 720;
+      canvas.height = 380;
+      const c = canvas.getContext("2d");
+      c.fillStyle = "#ffffff";
+      c.fillRect(0, 0, 720, 380);
+      c.fillStyle = "#0f172a";
+      c.fillRect(0, 0, 720, 64);
+      c.fillStyle = "#ffffff";
+      c.font = "bold 20px sans-serif";
+      c.fillText("THAMESGATE SUPERSTORES LTD — BARKING BRANCH #0412", 24, 40);
+      c.fillStyle = "#0f172a";
+      c.font = "16px sans-serif";
+      const lines = [
+        "Employee: Sarah Begum (Part-Time Retail Colleague) | Tax Code: 1257L",
+        "Contracted Base Hours: 4.00 hrs/wk (17.33 hrs/mo) @ £12.71/hr = £220.26",
+        "Extra Overtime Offered: +10.00 hrs/wk (43.33 hrs/mo) @ £12.71/hr = £550.72",
+        "Total Gross Pay: £770.98 | PAYE Tax: £0.00 | Employee NI: £0.00",
+        "Shift Note: 2 extra Sunday/Thursday shifts (Extra TfL Bus Fare: £45.00/mo)",
+        "Household Context: Barking & Dagenham Tenant (£1,100/mo rent) | 1 Child"
+      ];
+      lines.forEach((line, i) => c.fillText(line, 24, 108 + i * 42));
+      const base64Data = canvas.toDataURL("image/png").split(",")[1];
+      await processBase64Vision("image/png", base64Data, "Sample Barking Payslip");
     }
 
     async function generateAIStrategy() {
       const btn = document.getElementById("adviseBtn");
       btn.textContent = "Analyzing Curve...";
       const boroughKey = document.getElementById("boroughSelect").value;
+      const language = document.getElementById("languageSelect").value;
       const state = {
+        language,
         boroughName: BOROUGHS[boroughKey].name,
         hourlyRate: document.getElementById("hourlyRate").value,
         baseHours: document.getElementById("baseHours").value,
@@ -691,8 +758,10 @@
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const text = document.getElementById("diagnosisText").textContent;
+      const lang = document.getElementById("languageSelect").value;
+      const localeMap = { English: "en-GB", Bengali: "bn-BD", Urdu: "ur-PK", Romanian: "ro-RO" };
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "en-GB";
+      utter.lang = localeMap[lang] || "en-GB";
       window.speechSynthesis.speak(utter);
     }
 
