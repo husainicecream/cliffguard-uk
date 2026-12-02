@@ -220,7 +220,7 @@
           <p id="boroughSupportBadge" class="text-xs text-emerald-400 mt-0.5">Local Borough Context: Barking & Dagenham</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <select id="languageSelect" onchange="generateAIStrategy()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-medium text-emerald-300">
+          <select id="languageSelect" onchange="handleLanguageChange()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-medium text-emerald-300">
             <option value="English">Advice in: English</option>
             <option value="Bengali">Advice in: বাংলা (Bengali)</option>
             <option value="Urdu">Advice in: اردو (Urdu)</option>
@@ -638,8 +638,44 @@
     function updateLocalFallbackDiagnosis(baseHours, extraHours, hourlyRate, realHourlyWage, proposed, borough) {
       const diag = document.getElementById("diagnosisText");
       const bTip = document.getElementById("boroughTipText");
-      bTip.textContent = `Local Support: Check ${borough.grantNote} if crossing a Council Tax band.`;
+      const lang = document.getElementById("languageSelect") ? document.getElementById("languageSelect").value : "English";
 
+      if (lang === "Urdu") {
+        diag.dir = "rtl";
+        bTip.dir = "rtl";
+        bTip.textContent = `مقامی مدد: کونسل ٹیکس بینڈ عبور کرنے کی صورت میں ${borough.name} ہاؤس ہولڈ سپورٹ فنڈ چیک کریں۔`;
+        if (extraHours === 0) {
+          diag.textContent = "اضافی شفٹوں کی اصل آمدنی دیکھنے کے لیے اوپر والا سلائیڈر آگے بڑھائیں۔";
+          return;
+        }
+        diag.textContent = `+${extraHours} اضافی گھنٹے فی ہفتہ کام کرنے پر ٹیکس، یونیورسل کریڈٹ کٹوتی اور سفر کے اخراجات کے بعد آپ کی اصل فی گھنٹہ اجرت £${realHourlyWage.toFixed(2)} رہ جاتی ہے۔ بائیں جانب 8% ورک پلیس پنشن یا شفٹوں کو یکجا کرنے کا آپشن آزمائیں۔`;
+        return;
+      }
+
+      diag.dir = "ltr";
+      bTip.dir = "ltr";
+
+      if (lang === "Bengali") {
+        bTip.textContent = `স্থানীয় সহায়তা: কাউন্সিল ট্যাক্স সীমা অতিক্রম করলে ${borough.name} হাউসহোল্ড সাপোর্ট ফান্ড যাচাই করুন।`;
+        if (extraHours === 0) {
+          diag.textContent = "অতিরিক্ত শিফটের প্রকৃত আয় দেখতে উপরের স্লাইডারটি সরান।";
+          return;
+        }
+        diag.textContent = `সপ্তাহে +${extraHours} ঘণ্টা অতিরিক্ত কাজ করলে ট্যাক্স, ইউনিভার্সাল ক্রেডিট কর্তন এবং যাতায়াত খরচের পর আপনার প্রকৃত ঘণ্টাপ্রতি আয় দাঁড়ায় £${realHourlyWage.toFixed(2)}। বাম পাশের ৮% পেনশন বা শিফট একত্রিত করার অপশনটি পরীক্ষা করুন।`;
+        return;
+      }
+
+      if (lang === "Romanian") {
+        bTip.textContent = `Sprijin local: Verificați fondul Household Support și reducerea Council Tax din ${borough.name}.`;
+        if (extraHours === 0) {
+          diag.textContent = "Mutați glisorul de mai sus pentru a testa câștigul real al orelor suplimentare.";
+          return;
+        }
+        diag.textContent = `Lucrând +${extraHours} ore/săptămână în plus, câștigul dvs. real net este de £${realHourlyWage.toFixed(2)}/oră după taxe, reducerea Universal Credit și transport. Activați opțiunea de pensie 8% sau gruparea turelor din stânga.`;
+        return;
+      }
+
+      bTip.textContent = `Local Support: Check ${borough.grantNote} if crossing a Council Tax band.`;
       if (extraHours === 0) {
         diag.textContent = "Drag the Extra Weekly Hours slider above to test whether taking extra shifts increases your real take-home pay.";
         return;
@@ -652,6 +688,11 @@
         tip += "Toggle the 'Group onto Existing Days' fix on the left to see how eliminating extra TfL commute days boosts your net gain.";
       }
       diag.textContent = tip;
+    }
+
+    function handleLanguageChange() {
+      recalculate();
+      generateAIStrategy();
     }
 
     async function callWorkerAI(task, payload) {
