@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CliffGuard UK — Real Take-Home & Benefit Cliff Copilot</title>
+  <title>CliffGuard UK — Real Take-Home, Benefit Cliff & Student Visa Copilot</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -30,8 +30,8 @@
         <button onclick="loadPreset('retail')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-500 transition">
           Newham Retail Worker
         </button>
-        <button onclick="loadPreset('care')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-500 transition">
-          Care Worker Raise
+        <button onclick="loadPreset('student')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-950/80 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-500/40 hover:border-indigo-400 transition">
+          Intl Student (20h Visa Cap)
         </button>
       </div>
     </div>
@@ -39,12 +39,12 @@
 
   <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- Step 1: Multimodal AI Input (Text OR Rota/Payslip Photo + 1-Click Judge Demo) -->
+    <!-- Step 1: Multimodal AI Input -->
     <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <h2 class="text-sm font-semibold uppercase tracking-wider text-emerald-400">1. Describe Your Shift Offer OR Upload a Rota / Payslip Photo</h2>
-          <p class="text-xs text-slate-400">Gemini 2.5 Flash extracts hours, pay rates, and household context automatically.</p>
+          <p class="text-xs text-slate-400">Gemini 2.5 Flash extracts hours, pay rates, and household/visa context automatically.</p>
         </div>
         <div class="flex items-center gap-2">
           <button onclick="runDemoSamplePayslip()" class="text-xs font-medium px-2.5 py-1 rounded-full bg-sky-950 hover:bg-sky-900 text-sky-300 border border-sky-500/40 transition">
@@ -79,10 +79,10 @@
       <p id="visionStatus" class="text-xs text-sky-300 mt-2 hidden"></p>
     </section>
 
-    <!-- Sweet-Spot Banner -->
+    <!-- Sweet-Spot / Visa Guardrail Banner -->
     <section id="sweetSpotBanner" class="bg-gradient-to-r from-emerald-950/90 via-slate-900 to-slate-900 border border-emerald-500/40 rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <span class="px-2.5 py-1 text-xs font-bold uppercase rounded-lg bg-emerald-500 text-slate-950">Optimal Sweet Spot</span>
+        <span id="sweetSpotBadge" class="px-2.5 py-1 text-xs font-bold uppercase rounded-lg bg-emerald-500 text-slate-950">Optimal Sweet Spot</span>
         <p id="sweetSpotText" class="text-sm text-slate-200 font-medium">Calculating optimal shift block...</p>
       </div>
       <button onclick="applySweetSpot()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition">
@@ -144,14 +144,22 @@
         </div>
 
         <div class="space-y-2.5 pt-1 border-t border-slate-800">
-          <label class="flex items-center gap-2.5 text-sm text-slate-300 cursor-pointer">
+          <!-- International Student Visa Mode Toggle -->
+          <label class="flex items-center gap-2.5 text-sm text-indigo-200 cursor-pointer bg-indigo-950/50 border border-indigo-500/40 p-2.5 rounded-xl">
+            <input id="isStudentVisa" type="checkbox" onchange="toggleStudentMode()" class="rounded accent-indigo-500 w-4 h-4" />
+            <span><strong>International Student Visa (Term-Time):</strong> 20h/wk Hard Legal Cap (No Public Funds)</span>
+          </label>
+
+          <label id="hasChildRow" class="flex items-center gap-2.5 text-sm text-slate-300 cursor-pointer">
             <input id="hasChild" type="checkbox" checked onchange="recalculate()" class="rounded accent-emerald-500 w-4 h-4" />
             <span>Supporting a child (UC Work Allowance + School Grants)</span>
           </label>
-          <label class="flex items-center gap-2.5 text-sm text-emerald-300 cursor-pointer bg-emerald-950/40 border border-emerald-500/30 p-2.5 rounded-xl">
+
+          <label id="pensionRow" class="flex items-center gap-2.5 text-sm text-emerald-300 cursor-pointer bg-emerald-950/40 border border-emerald-500/30 p-2.5 rounded-xl">
             <input id="pensionSacrifice" type="checkbox" onchange="recalculate()" class="rounded accent-emerald-500 w-4 h-4" />
             <span><strong>Beat-the-Cliff Fix #1:</strong> 8% Workplace Pension Sacrifice</span>
           </label>
+
           <label class="flex items-center gap-2.5 text-sm text-sky-300 cursor-pointer bg-sky-950/30 border border-sky-500/30 p-2.5 rounded-xl">
             <input id="consolidateShifts" type="checkbox" onchange="recalculate()" class="rounded accent-sky-500 w-4 h-4" />
             <span><strong>Beat-the-Cliff Fix #2:</strong> Group onto Existing Days (0 Extra TfL Fares)</span>
@@ -183,7 +191,7 @@
           </div>
 
           <div id="effectiveRateCard" class="bg-slate-900 border border-amber-500/50 rounded-2xl p-4">
-            <p class="text-xs text-slate-400">Average REAL Hourly Wage</p>
+            <p id="rateCardLabel" class="text-xs text-slate-400">Average REAL Hourly Wage</p>
             <p id="realHourlyRate" class="text-2xl font-bold text-amber-400 mt-1">£5.92/hr</p>
             <p id="cliffWarning" class="text-xs text-rose-400 mt-1 font-medium">Cliff hit: School grant lost</p>
           </div>
@@ -222,6 +230,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <select id="languageSelect" onchange="handleLanguageChange()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-medium text-emerald-300">
             <option value="English">Advice in: English</option>
+            <option value="Hindi">Advice in: हिन्दी (Hindi)</option>
             <option value="Bengali">Advice in: বাংলা (Bengali)</option>
             <option value="Urdu">Advice in: اردو (Urdu)</option>
             <option value="Romanian">Advice in: Română (Romanian)</option>
@@ -296,8 +305,8 @@
 
     <!-- Compliance & Methodology Footer -->
     <footer class="border-t border-slate-800/80 pt-4 pb-6 text-center text-xs text-slate-500 space-y-1">
-      <p><strong>CliffGuard UK</strong> · Built for the East London AI Summit 2026 Hackathon · Powered by deterministic 2026/27 DWP/HMRC rules + Google Gemini 2.5 Flash.</p>
-      <p>Educational decision-support simulator only (models 20% Income Tax, 8% NI, 55% UC taper, £427/£710 Work Allowances, LHA caps & borough CTR steps). Verify personal claims with Citizens Advice or GOV.UK.</p>
+      <p><strong>CliffGuard UK</strong> · Built for the East London AI Summit 2026 Hackathon · Powered by deterministic 2026/27 DWP/HMRC & UKVI rules + Google Gemini 2.5 Flash.</p>
+      <p>Educational decision-support simulator only (models 20% Income Tax, 8% NI, 55% UC taper, £427/£710 Work Allowances, borough CTR steps & UK Student visa 20h/wk term-time limits). Verify claims with Citizens Advice, GOV.UK, or your University Visa Team.</p>
     </footer>
 
   </main>
@@ -323,23 +332,52 @@
       ucTaperRate: 0.55,
       fsmMonthlyValue: 41.25,
       schoolGrantMonthlyValue: 22.00,
-      schoolGrantNetCliff: 616.67
+      schoolGrantNetCliff: 616.67,
+      studentVisaMaxHours: 20
     };
 
     let chartInstance = null;
     let chartMode = "hourly";
     let bestExtraHoursGlobal = 4;
 
-    function calculateMonth(weeklyHours, hourlyRate, housingCost, hasChild, commuteCost, usePension, boroughKey) {
+    function toggleStudentMode() {
+      const isStudent = document.getElementById("isStudentVisa").checked;
+      document.getElementById("hasChildRow").classList.toggle("opacity-40", isStudent);
+      document.getElementById("hasChild").disabled = isStudent;
+      if (isStudent) {
+        document.getElementById("hasChild").checked = false;
+        document.getElementById("pensionSacrifice").checked = false;
+      }
+      recalculate();
+    }
+
+    function calculateMonth(weeklyHours, hourlyRate, housingCost, hasChild, commuteCost, usePension, boroughKey, isStudentVisa = false) {
       const borough = BOROUGHS[boroughKey] || BOROUGHS.barking;
       const grossMonthly = weeklyHours * hourlyRate * 4.333;
-      const pensionContribution = usePension ? grossMonthly * 0.08 : 0;
+      const pensionContribution = (!isStudentVisa && usePension) ? grossMonthly * 0.08 : 0;
       const taxableGross = Math.max(0, grossMonthly - pensionContribution);
 
       const taxableAboveAllowance = Math.max(0, taxableGross - RATES_2026.taxFreeMonthly);
       const incomeTax = taxableAboveAllowance * RATES_2026.incomeTaxRate;
       const nationalInsurance = taxableAboveAllowance * RATES_2026.employeeNIRate;
       const netEarnedPay = taxableGross - incomeTax - nationalInsurance;
+
+      if (isStudentVisa) {
+        const visaBreach = weeklyHours > RATES_2026.studentVisaMaxHours;
+        const cliffNotes = visaBreach
+          ? [`VISA BREACH RISK: ${weeklyHours} hrs/wk exceeds your strict 20h Mon–Sun Student visa limit!`]
+          : [];
+        return {
+          grossMonthly,
+          netEarnedPay,
+          ucAward: 0,
+          passportedValue: 0,
+          pensionContribution: 0,
+          totalNetResources: netEarnedPay - commuteCost,
+          cliffNotes,
+          visaBreach
+        };
+      }
 
       const maxUC = RATES_2026.ucSingleOver25
         + (hasChild ? RATES_2026.ucChildElement : 0)
@@ -386,7 +424,8 @@
         passportedValue,
         pensionContribution,
         totalNetResources,
-        cliffNotes
+        cliffNotes,
+        visaBreach: false
       };
     }
 
@@ -417,14 +456,17 @@
       const consolidate = document.getElementById("consolidateShifts").checked;
       const hasChild = document.getElementById("hasChild").checked;
       const usePension = document.getElementById("pensionSacrifice").checked;
+      const isStudentVisa = document.getElementById("isStudentVisa").checked;
 
       const scaledCommute = (hrs) => consolidate ? 0 : rawCommuteCost * (hrs / 10);
 
       document.getElementById("extraHoursLabel").textContent = `+${extraHours} hrs/wk`;
-      document.getElementById("boroughSupportBadge").textContent = `Local Borough Context: ${borough.name} (LHA Cap £${borough.lhaCap}/mo)`;
+      document.getElementById("boroughSupportBadge").textContent = isStudentVisa
+        ? `International Student Mode · UKVI 20h/wk Term-Time Limit (${borough.name})`
+        : `Local Borough Context: ${borough.name} (LHA Cap £${borough.lhaCap}/mo)`;
 
-      const baseline = calculateMonth(baseHours, hourlyRate, housingCost, hasChild, 0, usePension, boroughKey);
-      const proposed = calculateMonth(baseHours + extraHours, hourlyRate, housingCost, hasChild, scaledCommute(extraHours), usePension, boroughKey);
+      const baseline = calculateMonth(baseHours, hourlyRate, housingCost, hasChild, 0, usePension, boroughKey, isStudentVisa);
+      const proposed = calculateMonth(baseHours + extraHours, hourlyRate, housingCost, hasChild, scaledCommute(extraHours), usePension, boroughKey, isStudentVisa);
 
       const grossDelta = proposed.grossMonthly - baseline.grossMonthly;
       const netDelta = proposed.totalNetResources - baseline.totalNetResources;
@@ -434,22 +476,23 @@
       document.getElementById("grossGain").textContent = `+£${grossDelta.toFixed(0)}/mo`;
       document.getElementById("contractRateDisplay").textContent = `At £${hourlyRate.toFixed(2)}/hr contract rate`;
       document.getElementById("realGain").textContent = `${netDelta >= 0 ? "+" : ""}£${netDelta.toFixed(0)}/mo`;
-      document.getElementById("pensionBonusNote").textContent = usePension
+      document.getElementById("pensionBonusNote").textContent = isStudentVisa
+        ? "After HMRC Tax/NI & TfL travel (No UC)"
+        : usePension
         ? `Includes +£${(proposed.pensionContribution - baseline.pensionContribution).toFixed(0)}/mo pension saved`
         : "After Tax, NI, UC, CTR & travel";
       document.getElementById("realHourlyRate").textContent = `£${realHourlyWage.toFixed(2)}/hr`;
 
-      // Before vs After Fix Comparison Box
       const fixBox = document.getElementById("fixComparisonBox");
-      if ((usePension || consolidate) && extraHours > 0) {
-        const unoptimizedBase = calculateMonth(baseHours, hourlyRate, housingCost, hasChild, 0, false, boroughKey);
-        const unoptimizedProp = calculateMonth(baseHours + extraHours, hourlyRate, housingCost, hasChild, rawCommuteCost * (extraHours / 10), false, boroughKey);
+      if ((usePension || consolidate) && extraHours > 0 && !proposed.visaBreach) {
+        const unoptimizedBase = calculateMonth(baseHours, hourlyRate, housingCost, hasChild, 0, false, boroughKey, isStudentVisa);
+        const unoptimizedProp = calculateMonth(baseHours + extraHours, hourlyRate, housingCost, hasChild, rawCommuteCost * (extraHours / 10), false, boroughKey, isStudentVisa);
         const unoptGain = unoptimizedProp.totalNetResources - unoptimizedBase.totalNetResources;
         const totalValueWithPension = netDelta + (proposed.pensionContribution - baseline.pensionContribution);
         const netLift = totalValueWithPension - unoptGain;
         fixBox.classList.remove("hidden");
         document.getElementById("fixComparisonText").textContent =
-          `Without fixes: +£${unoptGain.toFixed(0)}/mo cash → With fixes: +£${netDelta.toFixed(0)}/mo cash + £${(proposed.pensionContribution - baseline.pensionContribution).toFixed(0)}/mo pension (+£${Math.max(0, netLift).toFixed(0)}/mo total gain!).`;
+          `Without fixes: +£${unoptGain.toFixed(0)}/mo cash → With fixes: +£${netDelta.toFixed(0)}/mo cash${!isStudentVisa ? ` + £${(proposed.pensionContribution - baseline.pensionContribution).toFixed(0)}/mo pension` : ""} (+£${Math.max(0, netLift).toFixed(0)}/mo total gain!).`;
       } else {
         fixBox.classList.add("hidden");
       }
@@ -457,56 +500,88 @@
       const cliffEl = document.getElementById("cliffWarning");
       const rateCard = document.getElementById("effectiveRateCard");
       const rateText = document.getElementById("realHourlyRate");
+      const bannerEl = document.getElementById("sweetSpotBanner");
+      const bannerBadge = document.getElementById("sweetSpotBadge");
 
-      if (extraHours === 0) {
-        cliffEl.textContent = "Move slider to test extra hours";
-        rateCard.className = "bg-slate-900 border border-slate-800 rounded-2xl p-4";
-        rateText.className = "text-2xl font-bold text-white mt-1";
-      } else if (realHourlyWage < hourlyRate * 0.45) {
-        cliffEl.textContent = proposed.cliffNotes[0] || "Severe taper + cliff compression";
-        rateCard.className = "bg-slate-900 border border-rose-500/50 rounded-2xl p-4";
+      if (isStudentVisa && proposed.visaBreach) {
+        cliffEl.textContent = `ILLEGAL OVERLOAD: ${baseHours + extraHours}h > 20h Visa Cap!`;
+        rateCard.className = "bg-rose-950/50 border border-rose-500 rounded-2xl p-4";
         rateText.className = "text-2xl font-bold text-rose-400 mt-1";
-      } else if (realHourlyWage < hourlyRate * 0.65) {
-        cliffEl.textContent = proposed.cliffNotes[0] || "55% UC taper zone";
-        rateCard.className = "bg-slate-900 border border-amber-500/50 rounded-2xl p-4";
-        rateText.className = "text-2xl font-bold text-amber-400 mt-1";
+        bannerEl.className = "bg-gradient-to-r from-rose-950 via-slate-900 to-slate-900 border border-rose-500 rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3";
+        bannerBadge.className = "px-2.5 py-1 text-xs font-bold uppercase rounded-lg bg-rose-500 text-white";
+        bannerBadge.textContent = "Visa Breach Alert";
       } else {
-        cliffEl.textContent = "High retention zone";
-        rateCard.className = "bg-slate-900 border border-emerald-500/50 rounded-2xl p-4";
-        rateText.className = "text-2xl font-bold text-emerald-400 mt-1";
-      }
+        bannerEl.className = "bg-gradient-to-r from-emerald-950/90 via-slate-900 to-slate-900 border border-emerald-500/40 rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3";
+        bannerBadge.className = "px-2.5 py-1 text-xs font-bold uppercase rounded-lg bg-emerald-500 text-slate-950";
+        bannerBadge.textContent = isStudentVisa ? "Visa-Safe Sweet Spot" : "Optimal Sweet Spot";
 
-      // Smart Sweet Spot
-      let bestExtra = 2;
-      let bestAvgWage = 0;
-      const maxExtra = Math.max(2, 40 - baseHours);
-      for (let e = 2; e <= Math.min(24, maxExtra); e += 2) {
-        const prev = calculateMonth(baseHours + e - 2, hourlyRate, housingCost, hasChild, scaledCommute(e - 2), usePension, boroughKey);
-        const curr = calculateMonth(baseHours + e, hourlyRate, housingCost, hasChild, scaledCommute(e), usePension, boroughKey);
-        const marginalW = (curr.totalNetResources - prev.totalNetResources) / (2 * 4.333);
-        const avgW = (curr.totalNetResources - baseline.totalNetResources) / (e * 4.333);
-        if (e === 2 || marginalW >= hourlyRate * 0.42) {
-          bestExtra = e;
-          bestAvgWage = avgW;
+        if (extraHours === 0) {
+          cliffEl.textContent = "Move slider to test extra hours";
+          rateCard.className = "bg-slate-900 border border-slate-800 rounded-2xl p-4";
+          rateText.className = "text-2xl font-bold text-white mt-1";
+        } else if (realHourlyWage < hourlyRate * 0.45) {
+          cliffEl.textContent = proposed.cliffNotes[0] || "Severe taper + cliff compression";
+          rateCard.className = "bg-slate-900 border border-rose-500/50 rounded-2xl p-4";
+          rateText.className = "text-2xl font-bold text-rose-400 mt-1";
+        } else if (realHourlyWage < hourlyRate * 0.65) {
+          cliffEl.textContent = proposed.cliffNotes[0] || "55% UC taper zone";
+          rateCard.className = "bg-slate-900 border border-amber-500/50 rounded-2xl p-4";
+          rateText.className = "text-2xl font-bold text-amber-400 mt-1";
         } else {
-          break;
+          cliffEl.textContent = isStudentVisa ? `Visa-safe (${baseHours + extraHours}/20 hrs used)` : "High retention zone";
+          rateCard.className = "bg-slate-900 border border-emerald-500/50 rounded-2xl p-4";
+          rateText.className = "text-2xl font-bold text-emerald-400 mt-1";
         }
       }
-      bestExtraHoursGlobal = bestExtra;
-      document.getElementById("sweetSpotText").textContent =
-        `Stop at +${bestExtra} hrs/wk (total ${baseHours + bestExtra} hrs) to average £${bestAvgWage.toFixed(2)}/hr real take-home pay before benefit cliffs slash your return.`;
 
-      updateChart(hourlyRate, housingCost, hasChild, scaledCommute, usePension, baseHours, boroughKey);
-      updateLocalFallbackDiagnosis(baseHours, extraHours, hourlyRate, realHourlyWage, proposed, borough);
+      if (isStudentVisa) {
+        const safeExtra = Math.max(0, RATES_2026.studentVisaMaxHours - baseHours);
+        bestExtraHoursGlobal = safeExtra;
+        const safeRes = calculateMonth(baseHours + safeExtra, hourlyRate, housingCost, false, scaledCommute(safeExtra), false, boroughKey, true);
+        const safeWage = safeExtra > 0 ? (safeRes.totalNetResources - baseline.totalNetResources) / (safeExtra * 4.333) : hourlyRate;
+        document.getElementById("sweetSpotText").textContent =
+          `Max legal term-time addition is +${safeExtra} hrs/wk (total 20 hrs/wk Mon–Sun) earning £${safeWage.toFixed(2)}/hr net without risking Student visa curtailment.`;
+      } else {
+        let bestExtra = 2;
+        let bestAvgWage = 0;
+        const maxExtra = Math.max(2, 40 - baseHours);
+        for (let e = 2; e <= Math.min(24, maxExtra); e += 2) {
+          const prev = calculateMonth(baseHours + e - 2, hourlyRate, housingCost, hasChild, scaledCommute(e - 2), usePension, boroughKey, false);
+          const curr = calculateMonth(baseHours + e, hourlyRate, housingCost, hasChild, scaledCommute(e), usePension, boroughKey, false);
+          const marginalW = (curr.totalNetResources - prev.totalNetResources) / (2 * 4.333);
+          const avgW = (curr.totalNetResources - baseline.totalNetResources) / (e * 4.333);
+          if (e === 2 || marginalW >= hourlyRate * 0.42) {
+            bestExtra = e;
+            bestAvgWage = avgW;
+          } else {
+            break;
+          }
+        }
+        bestExtraHoursGlobal = bestExtra;
+        document.getElementById("sweetSpotText").textContent =
+          `Stop at +${bestExtra} hrs/wk (total ${baseHours + bestExtra} hrs) to average £${bestAvgWage.toFixed(2)}/hr real take-home pay before benefit cliffs slash your return.`;
+      }
+
+      if (isStudentVisa) {
+        document.getElementById("messageDraftText").textContent =
+          `"Hi, thank you for offering the extra shifts. Under my UK Student visa conditions, I am strictly limited to 20 hours per week (Monday to Sunday) during term time, so I can safely take up to +${Math.max(0, 20 - baseHours)} extra hours this week—ideally grouped onto my existing shift days."`;
+      }
+
+      updateChart(hourlyRate, housingCost, hasChild, scaledCommute, usePension, baseHours, boroughKey, isStudentVisa);
+      updateLocalFallbackDiagnosis(baseHours, extraHours, hourlyRate, realHourlyWage, proposed, borough, isStudentVisa);
     }
 
-    function updateChart(hourlyRate, housingCost, hasChild, scaledCommute, usePension, baseHours, boroughKey) {
+    function updateChart(hourlyRate, housingCost, hasChild, scaledCommute, usePension, baseHours, boroughKey, isStudentVisa) {
       const ctx = document.getElementById("cliffChart").getContext("2d");
       if (chartInstance) chartInstance.destroy();
 
       if (chartMode === "hourly") {
-        document.getElementById("chartTitle").textContent = "Marginal Real Pay Per Shift Block (£/hr)";
-        document.getElementById("chartSubtitle").textContent = "Green = Work Allowance zone | Amber = 55% UC taper | Red = Benefit cliff drop";
+        document.getElementById("chartTitle").textContent = isStudentVisa
+          ? "Student Visa Term-Time Guardrail & Net Pay Per Shift Block (£/hr)"
+          : "Marginal Real Pay Per Shift Block (£/hr)";
+        document.getElementById("chartSubtitle").textContent = isStudentVisa
+          ? "Green = Legal within 20h Mon–Sun limit | Red = Visa breach zone (>20h/wk)"
+          : "Green = Work Allowance zone | Amber = 55% UC taper | Red = Benefit cliff drop";
 
         const labels = [];
         const hourlyValues = [];
@@ -515,15 +590,19 @@
         for (let extra = 2; extra <= 28; extra += 2) {
           if (baseHours + extra > 44) break;
           labels.push(`+${extra}h`);
-          const prev = calculateMonth(baseHours + extra - 2, hourlyRate, housingCost, hasChild, scaledCommute(extra - 2), usePension, boroughKey);
-          const curr = calculateMonth(baseHours + extra, hourlyRate, housingCost, hasChild, scaledCommute(extra), usePension, boroughKey);
+          const prev = calculateMonth(baseHours + extra - 2, hourlyRate, housingCost, hasChild, scaledCommute(extra - 2), usePension, boroughKey, isStudentVisa);
+          const curr = calculateMonth(baseHours + extra, hourlyRate, housingCost, hasChild, scaledCommute(extra), usePension, boroughKey, isStudentVisa);
           const marginalW = (curr.totalNetResources - prev.totalNetResources) / (2 * 4.333);
           const roundedW = Math.max(0, Number(marginalW.toFixed(2)));
           hourlyValues.push(roundedW);
 
-          if (roundedW >= hourlyRate * 0.65) barColors.push("#10b981");
-          else if (roundedW >= hourlyRate * 0.40) barColors.push("#f59e0b");
-          else barColors.push("#f43f5e");
+          if (isStudentVisa) {
+            barColors.push((baseHours + extra) <= RATES_2026.studentVisaMaxHours ? "#10b981" : "#f43f5e");
+          } else {
+            if (roundedW >= hourlyRate * 0.65) barColors.push("#10b981");
+            else if (roundedW >= hourlyRate * 0.40) barColors.push("#f59e0b");
+            else barColors.push("#f43f5e");
+          }
         }
 
         chartInstance = new Chart(ctx, {
@@ -563,7 +642,7 @@
         for (let h = 0; h <= 40; h += 2) {
           labels.push(`${h}h`);
           const comm = h > baseHours ? scaledCommute(h - baseHours) : 0;
-          const res = calculateMonth(h, hourlyRate, housingCost, hasChild, comm, usePension, boroughKey);
+          const res = calculateMonth(h, hourlyRate, housingCost, hasChild, comm, usePension, boroughKey, isStudentVisa);
           netSeries.push(Math.round(res.totalNetResources));
           grossSeries.push(Math.round(res.grossMonthly));
         }
@@ -606,6 +685,7 @@
 
     function loadPreset(type) {
       if (type === "parent") {
+        document.getElementById("isStudentVisa").checked = false;
         document.getElementById("boroughSelect").value = "barking";
         document.getElementById("hourlyRate").value = 12.71;
         document.getElementById("baseHours").value = 4;
@@ -613,7 +693,10 @@
         document.getElementById("housingCost").value = 1100;
         document.getElementById("commuteCost").value = 45;
         document.getElementById("hasChild").checked = true;
+        document.getElementById("messageDraftText").textContent =
+          `"Hi, I’d love to take on the extra hours. To keep my TfL commute costs manageable, could we group them onto my existing shift days rather than adding separate short days?"`;
       } else if (type === "retail") {
+        document.getElementById("isStudentVisa").checked = false;
         document.getElementById("boroughSelect").value = "newham";
         document.getElementById("hourlyRate").value = 12.80;
         document.getElementById("baseHours").value = 8;
@@ -621,28 +704,72 @@
         document.getElementById("housingCost").value = 850;
         document.getElementById("commuteCost").value = 60;
         document.getElementById("hasChild").checked = false;
-      } else if (type === "care") {
-        document.getElementById("boroughSelect").value = "tower_hamlets";
-        document.getElementById("hourlyRate").value = 14.20;
-        document.getElementById("baseHours").value = 6;
+        document.getElementById("messageDraftText").textContent =
+          `"Hi, I’d love to take on the extra hours. To keep my TfL commute costs manageable, could we group them onto my existing shift days rather than adding separate short days?"`;
+      } else if (type === "student") {
+        document.getElementById("isStudentVisa").checked = true;
+        document.getElementById("boroughSelect").value = "kingston";
+        document.getElementById("hourlyRate").value = 12.71;
+        document.getElementById("baseHours").value = 14;
         document.getElementById("extraHours").value = 10;
-        document.getElementById("housingCost").value = 1050;
+        document.getElementById("housingCost").value = 850;
         document.getElementById("commuteCost").value = 35;
-        document.getElementById("hasChild").checked = true;
+        document.getElementById("hasChild").checked = false;
       }
       document.getElementById("pensionSacrifice").checked = false;
       document.getElementById("consolidateShifts").checked = false;
-      recalculate();
+      toggleStudentMode();
     }
 
-    function updateLocalFallbackDiagnosis(baseHours, extraHours, hourlyRate, realHourlyWage, proposed, borough) {
+    function updateLocalFallbackDiagnosis(baseHours, extraHours, hourlyRate, realHourlyWage, proposed, borough, isStudentVisa) {
       const diag = document.getElementById("diagnosisText");
       const bTip = document.getElementById("boroughTipText");
       const lang = document.getElementById("languageSelect") ? document.getElementById("languageSelect").value : "English";
 
+      diag.dir = lang === "Urdu" ? "rtl" : "ltr";
+      bTip.dir = lang === "Urdu" ? "rtl" : "ltr";
+
+      if (isStudentVisa) {
+        const totalH = baseHours + extraHours;
+        if (lang === "Hindi") {
+          diag.textContent = totalH > 20
+            ? `चेतावनी: सप्ताह में कुल ${totalH} घंटे आपके UK स्टूडेंट वीज़ा की 20 घंटे (सोमवार से रविवार) की कानूनी सीमा से अधिक हैं, जिससे वीज़ा रद्द होने का खतरा हो सकता है।`
+            : `सुरक्षित सीमा: कुल ${totalH} घंटे आपके 20 घंटे के वीज़ा नियम के भीतर हैं और यात्रा खर्च के बाद आपकी वास्तविक कमाई £${realHourlyWage.toFixed(2)} प्रति घंटा है।`;
+          bTip.textContent = `वीज़ा नियम: साप्ताहिक घंटे सोमवार से रविवार तक सभी नौकरियों को मिलाकर गिने जाते हैं और अगले सप्ताह में औसत नहीं किए जा सकते।`;
+          return;
+        }
+        if (lang === "Urdu") {
+          diag.textContent = totalH > 20
+            ? `خبردار: کل ${totalH} گھنٹے فی ہفتہ آپ کے اسٹوڈنٹ ویزا کی 20 گھنٹے (پیر تا اتوار) کی قانونی حد سے تجاوز کر رہے ہیں، جس سے ویزا منسوخ ہونے کا خطرہ ہے۔`
+            : `محفوظ حد: کل ${totalH} گھنٹے آپ کے 20 گھنٹے کے ویزا اصول کے اندر ہیں اور سفری اخراجات کے بعد اصل اجرت £${realHourlyWage.toFixed(2)} فی گھنٹہ ہے۔`;
+          bTip.textContent = `ویزا اصول: ہفتے کے گھنٹے پیر سے اتوار شمار ہوتے ہیں اور اگلے ہفتے میں جمع نہیں ہو سکتے۔`;
+          return;
+        }
+        if (lang === "Bengali") {
+          diag.textContent = totalH > 20
+            ? `সতর্কতা: সপ্তাহে মোট ${totalH} ঘণ্টা আপনার স্টুডেন্ট ভিসার ২০ ঘণ্টার (সোম–রবি) আইনি সীমা অতিক্রম করছে, যা ভিসা বাতিলের ঝুঁকি তৈরি করতে পারে।`
+            : `নিরাপদ সীমা: মোট ${totalH} ঘণ্টা আপনার ২০ ঘণ্টার ভিসা নিয়মের মধ্যে রয়েছে এবং যাতায়াত খরচের পর প্রকৃত আয় ঘণ্টায় £${realHourlyWage.toFixed(2)}।`;
+          bTip.textContent = `ভিসা নিয়ম: সাপ্তাহিক ঘণ্টা সোমবার থেকে রবিবার পর্যন্ত গণনা করা হয় এবং গড় করা যায় না।`;
+          return;
+        }
+        diag.textContent = totalH > 20
+          ? `VISA BREACH WARNING: Working ${totalH} hrs/wk (${baseHours}h base + ${extraHours}h extra) violates your 20-hour Monday–Sunday UK Student visa term-time cap. Hours cannot be averaged across weeks—decline hours above 20/wk to protect your visa.`
+          : `VISA-SAFE ZONE: Working ${totalH} hrs/wk stays legally within your 20-hour Monday–Sunday Student visa limit and yields £${realHourlyWage.toFixed(2)}/hr net after TfL fares.`;
+        bTip.textContent = `UKVI Compliance Rule: Student visa hours run Monday to Sunday across ALL jobs combined, and self-employment/gig work is prohibited.`;
+        return;
+      }
+
+      if (lang === "Hindi") {
+        bTip.textContent = `स्थानीय सहायता: काउंसिल टैक्स सीमा पार करने पर ${borough.name} हाउसहोल्ड सपोर्ट फंड और काउंसिल टैक्स छूट की जाँच करें।`;
+        if (extraHours === 0) {
+          diag.textContent = "अतिरिक्त शिफ्ट की वास्तविक कमाई देखने के लिए ऊपर वाला स्लाइडर आगे बढ़ाएँ।";
+          return;
+        }
+        diag.textContent = `सप्ताह में +${extraHours} अतिरिक्त घंटे काम करने पर टैक्स, यूनिवर्सल क्रेडिट कटौती और यात्रा खर्च के बाद आपकी वास्तविक कमाई £${realHourlyWage.toFixed(2)} प्रति घंटा रह जाती है। बाईं ओर 8% वर्कप्लेस पेंशन या शिफ्ट को एक ही दिन में जोड़ने का विकल्प आज़माएँ।`;
+        return;
+      }
+
       if (lang === "Urdu") {
-        diag.dir = "rtl";
-        bTip.dir = "rtl";
         bTip.textContent = `مقامی مدد: کونسل ٹیکس بینڈ عبور کرنے کی صورت میں ${borough.name} ہاؤس ہولڈ سپورٹ فنڈ چیک کریں۔`;
         if (extraHours === 0) {
           diag.textContent = "اضافی شفٹوں کی اصل آمدنی دیکھنے کے لیے اوپر والا سلائیڈر آگے بڑھائیں۔";
@@ -651,9 +778,6 @@
         diag.textContent = `+${extraHours} اضافی گھنٹے فی ہفتہ کام کرنے پر ٹیکس، یونیورسل کریڈٹ کٹوتی اور سفر کے اخراجات کے بعد آپ کی اصل فی گھنٹہ اجرت £${realHourlyWage.toFixed(2)} رہ جاتی ہے۔ بائیں جانب 8% ورک پلیس پنشن یا شفٹوں کو یکجا کرنے کا آپشن آزمائیں۔`;
         return;
       }
-
-      diag.dir = "ltr";
-      bTip.dir = "ltr";
 
       if (lang === "Bengali") {
         bTip.textContent = `স্থানীয় সহায়তা: কাউন্সিল ট্যাক্স সীমা অতিক্রম করলে ${borough.name} হাউসহোল্ড সাপোর্ট ফান্ড যাচাই করুন।`;
@@ -760,6 +884,8 @@
     }
 
     async function runDemoSamplePayslip() {
+      document.getElementById("isStudentVisa").checked = false;
+      toggleStudentMode();
       const canvas = document.createElement("canvas");
       canvas.width = 720;
       canvas.height = 380;
@@ -793,6 +919,7 @@
       const language = document.getElementById("languageSelect").value;
       const state = {
         language,
+        isStudentVisa: document.getElementById("isStudentVisa").checked,
         boroughName: BOROUGHS[boroughKey].name,
         hourlyRate: document.getElementById("hourlyRate").value,
         baseHours: document.getElementById("baseHours").value,
@@ -847,9 +974,9 @@
       const baseH = document.getElementById("baseHours").value;
       const extraH = document.getElementById("extraHours").value;
       const rate = document.getElementById("hourlyRate").value;
-      c.fillText(`Borough: ${boroughName} | Base: ${baseH} hrs/wk | Extra Offered: +${extraH} hrs/wk @ £${rate}/hr`, 32, 82);
+      const modeTag = document.getElementById("isStudentVisa").checked ? " [Student Visa 20h Mode]" : "";
+      c.fillText(`Borough: ${boroughName}${modeTag} | Base: ${baseH} hrs/wk | Extra: +${extraH} hrs/wk @ £${rate}/hr`, 32, 82);
 
-      // 3 KPI Boxes
       const kpis = [
         { label: "Contract Gross Raise", val: document.getElementById("grossGain").textContent, color: "#ffffff" },
         { label: "Real Take-Home Gain", val: document.getElementById("realGain").textContent, color: "#fbbf24" },
@@ -867,14 +994,12 @@
         c.fillText(k.val, x + 16, 170);
       });
 
-      // Sweet Spot & Cliff Status
       c.fillStyle = "#064e3b";
       c.fillRect(32, 212, 756, 46);
       c.fillStyle = "#6ee7b7";
       c.font = "bold 13px sans-serif";
-      c.fillText("RECOMMENDATION: " + document.getElementById("sweetSpotText").textContent, 46, 240);
+      c.fillText("RECOMMENDATION: " + document.getElementById("sweetSpotText").textContent.slice(0, 88), 46, 240);
 
-      // Manager Proposal
       c.fillStyle = "#1e293b";
       c.fillRect(32, 276, 756, 136);
       c.fillStyle = "#38bdf8";
@@ -900,7 +1025,7 @@
 
       c.fillStyle = "#64748b";
       c.font = "12px sans-serif";
-      c.fillText("Generated by CliffGuard UK (2026/27 DWP/HMRC Rules + Gemini 2.5 Flash) · husainicecream.github.io/cliffguard-uk", 32, 452);
+      c.fillText("Generated by CliffGuard UK (2026/27 DWP/HMRC/UKVI Rules + Gemini 2.5 Flash) · husainicecream.github.io/cliffguard-uk", 32, 452);
 
       const link = document.createElement("a");
       link.download = "CliffGuard-Shift-Action-Card.png";
@@ -913,7 +1038,7 @@
       window.speechSynthesis.cancel();
       const text = document.getElementById("diagnosisText").textContent;
       const lang = document.getElementById("languageSelect").value;
-      const localeMap = { English: "en-GB", Bengali: "bn-BD", Urdu: "ur-PK", Romanian: "ro-RO" };
+      const localeMap = { English: "en-GB", Hindi: "hi-IN", Bengali: "bn-BD", Urdu: "ur-PK", Romanian: "ro-RO" };
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = localeMap[lang] || "en-GB";
       window.speechSynthesis.speak(utter);
